@@ -5,13 +5,13 @@
    ============================================================ */
 
 const firebaseConfig = {
-  apiKey: "PEGA_AQUI_TU_API_KEY",
-  authDomain: "PEGA_AQUI_TU_PROYECTO.firebaseapp.com",
-  databaseURL: "https://PEGA_AQUI_TU_PROYECTO-default-rtdb.firebaseio.com",
-  projectId: "PEGA_AQUI_TU_PROYECTO",
-  storageBucket: "PEGA_AQUI_TU_PROYECTO.appspot.com",
-  messagingSenderId: "000000000000",
-  appId: "PEGA_AQUI_TU_APP_ID"
+  apiKey: "AIzaSyBR-4b5WKvpQb6yVX0K4J15YydmGzu8_0",
+  authDomain: "baby-shower-d750f.firebaseapp.com",
+  databaseURL: "https://baby-shower-d750f-default-rtdb.firebaseio.com",
+  projectId: "baby-shower-d750f",
+  storageBucket: "baby-shower-d750f.firebasestorage.app",
+  messagingSenderId: "794446136448",
+  appId: "1:794446136448:web:4a9472dcf678ce9b6d5265"
 };
 
 firebase.initializeApp(firebaseConfig);
