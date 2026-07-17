@@ -6,11 +6,21 @@ let answeredQuestionIndex = -1; // última pregunta que ya respondí
 
 function show(id) {
   ['joinScreen','waitScreen','questionScreen','answeredScreen','resultScreen','endScreen']
-    .forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
+    .forEach(s => {
+      const el = document.getElementById(s);
+      const isTarget = s === id;
+      el.classList.toggle('hidden', !isTarget);
+      if (isTarget) {
+        el.classList.remove('screen-enter');
+        void el.offsetWidth; // reinicia la animación
+        el.classList.add('screen-enter');
+      }
+    });
 }
 
 function joinGame() {
   const name = document.getElementById('nameInput').value.trim();
+  playTapChime();
   if (!name) {
     document.getElementById('joinError').textContent = 'Escribe tu nombre primero.';
     return;
@@ -55,6 +65,11 @@ function renderState(g) {
     renderResult(g.currentQuestion);
     show('resultScreen');
   } else if (g.state === 'end') {
+    if (answeredQuestionIndex !== 'ended') {
+      answeredQuestionIndex = 'ended';
+      burstConfetti(1800, 55);
+      playFanfare();
+    }
     show('endScreen');
   }
 }
@@ -77,6 +92,7 @@ function renderQuestion(qi) {
 function answer(qi, optionIndex, btnEl) {
   if (answeredQuestionIndex === qi) return;
   answeredQuestionIndex = qi;
+  playTapChime();
   document.querySelectorAll('#optionsList .option').forEach(b => b.disabled = true);
   btnEl.classList.add('selected');
 
@@ -99,12 +115,16 @@ function renderResult(qi) {
     if (a && a.correct) {
       title.textContent = '¡Correcto! 🎉';
       sub.textContent = '+100 puntos';
+      burstConfetti(1400, 45);
+      playSuccessChime();
     } else if (a) {
       title.textContent = 'Casi... 🌊';
       sub.textContent = `La respuesta era: ${q.options[q.correct]}`;
+      playWrongChime();
     } else {
       title.textContent = 'No respondiste a tiempo';
       sub.textContent = `La respuesta era: ${q.options[q.correct]}`;
+      playWrongChime();
     }
   });
 }

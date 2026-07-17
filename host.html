@@ -17,6 +17,16 @@
 </style>
 </head>
 <body>
+
+<div class="bg-deco" aria-hidden="true">
+  <div class="item anchor" style="left:6%;">⚓</div>
+  <div class="item anchor" style="right:8%;top:12%;animation-delay:2s;">⚓</div>
+  <div class="item boat">🚢</div>
+  <div class="item bubble" style="left:20%;animation-duration:11s;">🫧</div>
+  <div class="item bubble" style="left:55%;animation-duration:9s;animation-delay:4s;">🫧</div>
+  <div class="item bubble" style="left:85%;animation-duration:13s;animation-delay:2s;">🫧</div>
+</div>
+
 <div class="wrap">
 
   <div class="center" style="margin-bottom:10px;">
@@ -37,7 +47,7 @@
     <div class="card center" id="lobbyCard">
       <p class="eyebrow">JUGADORES CONECTADOS</p>
       <p class="player-count" id="playerCount" style="font-size:2rem;">0</p>
-      <button class="btn btn-primary" style="margin-top:12px;" onclick="startTrivia()">Empezar trivia</button>
+      <button class="btn btn-primary pulse" style="margin-top:12px;" onclick="startTrivia()">Empezar trivia</button>
     </div>
 
     <div class="card hidden" id="questionCard">
@@ -62,9 +72,13 @@
   <!-- ===== RULETA ===== -->
   <section id="tab-ruleta" class="tab-panel hidden">
     <div class="card center">
-      <div class="wheel-emoji" id="wheelEmoji">🎡</div>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer"></div>
+        <svg class="wheel-svg" id="wheelSvg" viewBox="0 0 200 200"></svg>
+        <div class="wheel-hub"></div>
+      </div>
       <div class="reto-display" id="retoText">Presiona "Girar" para elegir un reto</div>
-      <button class="btn btn-primary" onclick="spinRoulette()">Girar la ruleta</button>
+      <button class="btn btn-primary pulse" id="spinBtn" onclick="spinRoulette()">Girar la ruleta</button>
     </div>
   </section>
 
@@ -75,6 +89,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="shared-data.js"></script>
 <script src="firebase-config.js"></script>
+<script src="effects.js"></script>
 <script src="host.js"></script>
 </body>
 </html>

@@ -23,6 +23,10 @@ function startTrivia() {
 
 function watchCurrentQuestion(qi) {
   const q = QUESTIONS[qi];
+  const qCard = document.getElementById('questionCard');
+  qCard.classList.remove('screen-enter');
+  void qCard.offsetWidth; // reinicia la animación
+  qCard.classList.add('screen-enter');
   document.getElementById('qCounter').textContent = `PREGUNTA ${qi + 1} DE ${QUESTIONS.length}`;
   document.getElementById('qText').textContent = q.text;
   document.getElementById('revealBtn').classList.remove('hidden');
@@ -57,6 +61,8 @@ function revealAnswer() {
   const qi = currentIndex();
   const q = QUESTIONS[qi];
   document.getElementById(`bar-${q.correct}`).classList.add('correct');
+  playSuccessChime();
+  burstConfetti(1200, 30);
 
   db.ref('game').update({ state: 'reveal' });
 
@@ -91,7 +97,9 @@ function currentIndex() {
 function endTrivia() {
   db.ref('game').update({ state: 'end' });
   document.getElementById('questionCard').classList.add('hidden');
-  document.getElementById('endCard').classList.remove('hidden');
+  const endCard = document.getElementById('endCard');
+  endCard.classList.remove('hidden');
+  endCard.classList.add('screen-enter');
   db.ref('players').once('value', snap => {
     const players = snap.val() || {};
     const sorted = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0));
@@ -102,6 +110,8 @@ function endTrivia() {
         <span class="points">${p.score || 0}</span>
       </div>`).join('');
   });
+  burstConfetti(2200, 90);
+  playFanfare();
 }
 
 function resetGame() {
@@ -113,15 +123,67 @@ function resetGame() {
   document.getElementById('lobbyCard').classList.remove('hidden');
 }
 
-// --- Ruleta de retos ---
+// --- Ruleta de retos: rueda SVG real con segmentos ---
+const WHEEL_COLORS = ['#16324F', '#6FA8D6', '#E8A33D', '#4CAF7D', '#D96C6C'];
+let wheelRotation = 0;
+let wheelSpinning = false;
+
+function buildWheel() {
+  const svg = document.getElementById('wheelSvg');
+  const n = RETOS.length;
+  const segAngle = 360 / n;
+  const toXY = (deg, r) => {
+    const rad = (deg - 90) * Math.PI / 180;
+    return [100 + r * Math.cos(rad), 100 + r * Math.sin(rad)];
+  };
+  let svgContent = '';
+  RETOS.forEach((reto, i) => {
+    const start = i * segAngle;
+    const end = start + segAngle;
+    const [x1, y1] = toXY(start, 100);
+    const [x2, y2] = toXY(end, 100);
+    const largeArc = segAngle > 180 ? 1 : 0;
+    const color = WHEEL_COLORS[i % WHEEL_COLORS.length];
+    svgContent += `<path d="M100,100 L${x1.toFixed(2)},${y1.toFixed(2)} A100,100 0 ${largeArc},1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${color}" stroke="#F7F3E8" stroke-width="1.5"/>`;
+
+    const labelAngle = start + segAngle / 2;
+    const [lx, ly] = toXY(labelAngle, 68);
+    const shortLabel = reto.split(' ').slice(0, 3).join(' ') + (reto.split(' ').length > 3 ? '…' : '');
+    svgContent += `<text x="${lx.toFixed(2)}" y="${ly.toFixed(2)}" fill="#F7F3E8" font-size="7" font-family="Nunito, sans-serif" font-weight="700" text-anchor="middle" transform="rotate(${labelAngle},${lx.toFixed(2)},${ly.toFixed(2)})">${shortLabel}</text>`;
+  });
+  svg.innerHTML = svgContent;
+}
+buildWheel();
+
 function spinRoulette() {
-  const emoji = document.getElementById('wheelEmoji');
+  if (wheelSpinning) return;
+  wheelSpinning = true;
+  const svg = document.getElementById('wheelSvg');
   const text = document.getElementById('retoText');
-  emoji.style.transition = 'transform 1.2s cubic-bezier(0.2,0.8,0.2,1)';
-  emoji.style.transform = `rotate(${1080 + Math.random() * 360}deg)`;
+  const btn = document.getElementById('spinBtn');
+  btn.disabled = true;
+  btn.classList.remove('pulse');
   text.textContent = 'Girando...';
+  playTapChime();
+
+  const n = RETOS.length;
+  const segAngle = 360 / n;
+  const chosenIndex = Math.floor(Math.random() * n);
+  const centerAngle = chosenIndex * segAngle + segAngle / 2;
+  const targetMod = (360 - centerAngle + 360) % 360;
+
+  const base = Math.floor(wheelRotation / 360) * 360;
+  let newRotation = base + 360 * 5 + targetMod;
+  if (newRotation <= wheelRotation) newRotation += 360;
+  wheelRotation = newRotation;
+  svg.style.transform = `rotate(${wheelRotation}deg)`;
+
   setTimeout(() => {
-    const reto = RETOS[Math.floor(Math.random() * RETOS.length)];
-    text.textContent = reto;
-  }, 1200);
+    text.textContent = RETOS[chosenIndex];
+    btn.disabled = false;
+    btn.classList.add('pulse');
+    wheelSpinning = false;
+    burstConfetti(1400, 40);
+    playSuccessChime();
+  }, 3300);
 }

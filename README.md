@@ -8,7 +8,15 @@ proyecta en tiempo real en la TV.
 - `host.html` + `host.js` → panel que proyectas en la TV (lo controlas tú)
 - `shared-data.js` → **aquí editas** preguntas, retos y el título del evento
 - `firebase-config.js` → aquí pegas tus claves de Firebase (paso 1)
-- `styles.css` → estilos, no hace falta tocarlo
+- `styles.css` → estilos y animaciones, no hace falta tocarlo
+- `effects.js` → confeti y sonidos (no hace falta tocarlo, pero debe subirse igual)
+
+## Novedades de esta versión
+- Confeti al responder correcto y al terminar la trivia (en el celular y en la TV)
+- Sonidos sutiles de acierto/error/fanfarria (se generan solos, no necesitan archivos de audio)
+- Transiciones suaves entre pantallas
+- Fondo animado con barquito, anclas y burbujas
+- Ruleta de retos ahora es una rueda giratoria real con segmentos de colores que se detiene exactamente en el reto elegido
 
 ## Paso 1 — Crear el proyecto de Firebase (gratis, 5 min)
 

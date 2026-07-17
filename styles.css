@@ -147,6 +147,113 @@ h1, h2, h3 {
 .muted { color: rgba(22,50,79,0.6); }
 .hidden { display: none !important; }
 
+/* --- Transiciones de pantalla --- */
+.screen-enter {
+  animation: screen-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* --- Confeti --- */
+@keyframes confetti-fall {
+  0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) translateX(var(--drift)) rotate(540deg); opacity: 0.15; }
+}
+
+/* --- Decoraciones náuticas flotantes de fondo --- */
+.bg-deco {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.bg-deco .item {
+  position: absolute;
+  opacity: 0.16;
+  filter: grayscale(0.1);
+}
+.bg-deco .boat {
+  bottom: 6%;
+  font-size: 3.2rem;
+  animation: sail 14s ease-in-out infinite;
+}
+.bg-deco .bubble {
+  bottom: -10%;
+  font-size: 1.4rem;
+  animation: rise linear infinite;
+}
+.bg-deco .anchor {
+  top: 8%;
+  font-size: 2.2rem;
+  animation: bob 5s ease-in-out infinite;
+}
+@keyframes sail {
+  0% { left: -10%; transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+  100% { left: 105%; transform: rotate(-2deg); }
+}
+@keyframes rise {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  10% { opacity: 0.18; }
+  100% { transform: translateY(-110vh) translateX(20px); opacity: 0; }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(10px) rotate(4deg); }
+}
+
+/* Todo el contenido real va sobre las decoraciones */
+body > *:not(.bg-deco) { position: relative; z-index: 1; }
+
+/* --- Pulso suave para llamar la atención (botones clave) --- */
+.pulse {
+  animation: pulse-anim 1.8s ease-in-out infinite;
+}
+@keyframes pulse-anim {
+  0%, 100% { box-shadow: 0 4px 0 rgba(0,0,0,0.15), 0 0 0 0 rgba(232,163,61,0.5); }
+  50% { box-shadow: 0 4px 0 rgba(0,0,0,0.15), 0 0 0 10px rgba(232,163,61,0); }
+}
+
+/* --- Rueda de la ruleta --- */
+.wheel-wrap {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  margin: 10px auto 26px;
+}
+.wheel-pointer {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-top: 22px solid var(--gold);
+  z-index: 2;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,0.25));
+}
+.wheel-svg {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: 0 8px 24px rgba(12,32,56,0.25);
+  transition: transform 3.2s cubic-bezier(0.12, 0.85, 0.15, 1);
+}
+.wheel-hub {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 4px solid var(--navy-deep);
+  z-index: 2;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
