@@ -45,8 +45,9 @@
   <section id="tab-trivia" class="tab-panel">
 
     <div class="card center" id="lobbyCard">
-      <p class="eyebrow">JUGADORES CONECTADOS</p>
+      <p class="eyebrow">TRIPULACIÓN A BORDO</p>
       <p class="player-count" id="playerCount" style="font-size:2rem;">0</p>
+      <div id="playerList" style="width:100%;max-width:380px;margin:14px 0;"></div>
       <button class="btn btn-primary pulse" style="margin-top:12px;" onclick="startTrivia()">Empezar trivia</button>
     </div>
 
@@ -58,13 +59,17 @@
         <button class="btn btn-secondary" onclick="revealAnswer()" id="revealBtn">Mostrar respuesta</button>
         <button class="btn btn-primary hidden" onclick="nextQuestion()" id="nextBtn">Siguiente pregunta →</button>
       </div>
+      <div class="center" style="margin-top:10px;">
+        <button class="btn btn-outline" style="font-size:0.85rem;padding:10px 18px;" onclick="confirmEndEarly()">Terminar trivia ahora</button>
+      </div>
     </div>
 
     <div class="card hidden" id="endCard">
       <h2 class="center">🏆 Tabla de posiciones</h2>
       <div class="scoreboard" id="leaderboard" style="margin-top:16px;"></div>
-      <div class="center" style="margin-top:18px;">
-        <button class="btn btn-outline" onclick="resetGame()">Reiniciar juego</button>
+      <div class="center" style="margin-top:18px;gap:10px;">
+        <button class="btn btn-secondary" onclick="newRound()">Jugar otra ronda (mismos invitados)</button>
+        <button class="btn btn-outline" onclick="resetAll()">Reiniciar todo (nuevos invitados)</button>
       </div>
     </div>
   </section>

@@ -37,8 +37,18 @@
 
   <!-- PANTALLA: esperando al anfitrión -->
   <section id="waitScreen" class="card center hidden">
+    <div id="myAvatarName" style="font-size:1.3rem;font-weight:700;margin-bottom:6px;"></div>
     <h2>¡Ya estás a bordo! 🚢</h2>
     <p class="muted" style="text-align:center;">Mira la pantalla principal. La trivia empieza pronto...</p>
+    <div style="display:flex;gap:10px;margin-top:18px;width:100%;">
+      <button class="btn btn-outline" style="flex:1;" onclick="openRename()">Cambiar nombre</button>
+      <button class="btn btn-outline" style="flex:1;color:var(--coral);border-color:var(--coral);" onclick="leaveGame()">Salir</button>
+    </div>
+    <div id="renameBox" class="hidden" style="margin-top:14px;width:100%;">
+      <input id="renameInput" type="text" maxlength="20" placeholder="Nuevo nombre"
+        style="width:100%;padding:12px;border-radius:12px;border:2px solid var(--sky);font-family:var(--font-body);margin-bottom:8px;">
+      <button class="btn btn-primary" style="width:100%;" onclick="confirmRename()">Guardar nombre</button>
+    </div>
   </section>
 
   <!-- PANTALLA: pregunta activa -->
@@ -68,6 +78,7 @@
     <h2>¡Trivia terminada! 🎉</h2>
     <p class="eyebrow" style="margin-top:10px;">TU PUNTAJE FINAL</p>
     <p style="font-family:var(--font-mono);font-size:2.4rem;font-weight:700;" id="finalScore">0</p>
+    <button class="btn btn-outline" style="margin-top:18px;" onclick="leaveGame()">Salir del juego</button>
   </section>
 
 </div>

@@ -43,11 +43,49 @@ function startListening() {
     if (b) b.textContent = myScore;
   });
 
+  // Escucha mi nombre (por si lo cambio)
+  db.ref('players/' + playerId + '/name').on('value', snap => {
+    const n = snap.val();
+    if (n) {
+      localStorage.setItem('bshower_playerName', n);
+      const el = document.getElementById('myAvatarName');
+      if (el) el.textContent = avatarForName(n) + ' ' + n;
+    }
+  });
+
   // Escucha el estado del juego
   db.ref('game').on('value', snap => {
     const g = snap.val() || { state: 'lobby' };
     renderState(g);
   });
+}
+
+function openRename() {
+  const box = document.getElementById('renameBox');
+  box.classList.toggle('hidden');
+  document.getElementById('renameInput').value = localStorage.getItem('bshower_playerName') || '';
+}
+
+function confirmRename() {
+  const newName = document.getElementById('renameInput').value.trim();
+  if (!newName) return;
+  db.ref('players/' + playerId + '/name').set(newName);
+  document.getElementById('renameBox').classList.add('hidden');
+  playTapChime();
+}
+
+function leaveGame() {
+  if (!confirm('¿Seguro que quieres salir del juego?')) return;
+  db.ref('players/' + playerId).remove();
+  db.ref('players/' + playerId + '/score').off();
+  db.ref('players/' + playerId + '/name').off();
+  db.ref('game').off();
+  localStorage.removeItem('bshower_playerId');
+  localStorage.removeItem('bshower_playerName');
+  playerId = null;
+  answeredQuestionIndex = -1;
+  document.getElementById('nameInput').value = '';
+  show('joinScreen');
 }
 
 function renderState(g) {

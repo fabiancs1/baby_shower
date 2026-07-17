@@ -17,6 +17,14 @@ proyecta en tiempo real en la TV.
 - Transiciones suaves entre pantallas
 - Fondo animado con barquito, anclas y burbujas
 - Ruleta de retos ahora es una rueda giratoria real con segmentos de colores que se detiene exactamente en el reto elegido
+- Cada invitado tiene un avatar náutico automático (según su nombre)
+- **Lista de invitados conectados** en la TV, con botón para quitar a alguien si se equivocó de nombre o se unió por error
+- **"Terminar trivia ahora"**: botón para el anfitrión si quiere cortar la trivia antes de la última pregunta
+- **Dos formas de reiniciar** al final: "jugar otra ronda" (mismos invitados, puntajes en 0) o "reiniciar todo" (borra invitados también)
+- Los invitados pueden **cambiar su nombre** o **salir del juego** ellos mismos desde su celular (botones en la pantalla de espera y en la de fin del juego)
+
+## Organización de archivos
+Se recomienda dejar todo en la raíz del repositorio (como ya lo tienes funcionando) — es lo más simple para GitHub Pages y evita romper los links relativos entre archivos. Si en algún momento quieres organizarlo en carpetas (`/css`, `/js`), se puede, pero hay que actualizar las rutas en los `<script>` y `<link>` de `index.html` y `host.html`; dado que ya tienes el link funcionando, no lo recomiendo por ahora.
 
 ## Paso 1 — Crear el proyecto de Firebase (gratis, 5 min)
 

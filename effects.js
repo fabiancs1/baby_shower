@@ -86,3 +86,11 @@ function playFanfare() {
   const now = ctx.currentTime;
   [523.25, 587.33, 659.25, 783.99, 987.77].forEach((f, i) => _tone(f, now + i * 0.12, 0.5, ctx, 'triangle', 0.1));
 }
+
+// --- Avatar náutico determinístico según el nombre ---
+const AVATARS = ['⚓', '🐠', '🦀', '🐳', '⛵', '🏖️', '🦈', '🐙', '🦞', '🐬', '🌊', '🦭'];
+function avatarForName(name = '') {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  return AVATARS[hash % AVATARS.length];
+}

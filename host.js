@@ -6,11 +6,26 @@ function showTab(tab) {
   document.getElementById('tab-ruleta').classList.toggle('hidden', tab !== 'ruleta');
 }
 
-// --- Contador de jugadores conectados ---
+// --- Lista de jugadores conectados (lobby) ---
 db.ref('players').on('value', snap => {
-  const count = snap.exists() ? Object.keys(snap.val()).length : 0;
-  document.getElementById('playerCount').textContent = count;
+  const players = snap.val() || {};
+  const entries = Object.entries(players);
+  document.getElementById('playerCount').textContent = entries.length;
+  const list = document.getElementById('playerList');
+  if (!list) return;
+  list.innerHTML = entries.length
+    ? entries.map(([id, p]) => `
+        <div class="score-row">
+          <span>${avatarForName(p.name)} ${p.name}</span>
+          <button class="btn btn-outline" style="padding:4px 12px;font-size:0.78rem;box-shadow:none;" onclick="removePlayer('${id}')">Quitar</button>
+        </div>`).join('')
+    : '<p class="muted center">Esperando invitados…</p>';
 });
+
+function removePlayer(id) {
+  if (!confirm('¿Quitar a este invitado del juego?')) return;
+  db.ref('players/' + id).remove();
+}
 
 // --- Control del estado del juego ---
 function startTrivia() {
@@ -106,7 +121,7 @@ function endTrivia() {
     const board = document.getElementById('leaderboard');
     board.innerHTML = sorted.map((p, i) => `
       <div class="score-row">
-        <span><span class="rank">#${i + 1}</span>${p.name}</span>
+        <span><span class="rank">#${i + 1}</span>${avatarForName(p.name)} ${p.name}</span>
         <span class="points">${p.score || 0}</span>
       </div>`).join('');
   });
@@ -114,8 +129,26 @@ function endTrivia() {
   playFanfare();
 }
 
-function resetGame() {
-  if (!confirm('Esto borra jugadores y puntajes. ¿Seguro?')) return;
+function confirmEndEarly() {
+  if (confirm('¿Terminar la trivia ahora y mostrar el marcador final?')) endTrivia();
+}
+
+function newRound() {
+  if (!confirm('Esto reinicia los puntajes a 0 pero mantiene a los invitados conectados. ¿Continuar?')) return;
+  db.ref('players').once('value', snap => {
+    const players = snap.val() || {};
+    const updates = {};
+    Object.keys(players).forEach(id => { updates[id + '/score'] = 0; });
+    db.ref('players').update(updates);
+  });
+  db.ref('answers').remove();
+  db.ref('game').set({ state: 'lobby' });
+  document.getElementById('endCard').classList.add('hidden');
+  document.getElementById('lobbyCard').classList.remove('hidden');
+}
+
+function resetAll() {
+  if (!confirm('Esto borra a todos los invitados y sus puntajes. ¿Seguro?')) return;
   db.ref('game').set({ state: 'lobby' });
   db.ref('players').remove();
   db.ref('answers').remove();
