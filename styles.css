@@ -1,0 +1,152 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
+:root {
+  --navy: #16324F;
+  --navy-deep: #0C2038;
+  --sky: #6FA8D6;
+  --cream: #F7F3E8;
+  --gold: #E8A33D;
+  --coral: #D96C6C;
+  --green: #4CAF7D;
+  --white: #FFFFFF;
+
+  --font-display: 'Baloo 2', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: var(--cream);
+  font-family: var(--font-body);
+  color: var(--navy-deep);
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 10% 15%, rgba(111,168,214,0.18) 0, transparent 40%),
+    radial-gradient(circle at 90% 85%, rgba(232,163,61,0.15) 0, transparent 45%);
+}
+
+/* --- Rope divider, the signature motif --- */
+.rope-divider {
+  height: 10px;
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--gold) 0px, var(--gold) 6px,
+    var(--navy) 6px, var(--navy) 12px
+  );
+  border-radius: 6px;
+  opacity: 0.9;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: var(--sky);
+  font-weight: 700;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  color: var(--navy-deep);
+  margin: 0;
+}
+
+/* --- Buttons --- */
+.btn {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  border: none;
+  border-radius: 14px;
+  padding: 16px 28px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.15); }
+.btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.btn-primary { background: var(--gold); color: var(--navy-deep); }
+.btn-primary:hover { filter: brightness(1.05); }
+.btn-secondary { background: var(--navy); color: var(--white); }
+.btn-outline { background: transparent; color: var(--navy); border: 2px solid var(--navy); box-shadow: none; }
+
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* --- Card --- */
+.card {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 10px 30px rgba(12,32,56,0.12);
+}
+
+/* --- Answer option button --- */
+.option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  border: 2px solid var(--sky);
+  background: var(--white);
+  color: var(--navy-deep);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.option:hover:not(:disabled) { background: rgba(111,168,214,0.15); transform: translateX(2px); }
+.option:disabled { cursor: default; }
+.option.selected { background: var(--sky); color: var(--white); border-color: var(--sky); }
+.option.correct { background: var(--green); color: var(--white); border-color: var(--green); }
+.option.wrong { background: var(--coral); color: var(--white); border-color: var(--coral); }
+
+/* --- Scoreboard, styled like a ship's log --- */
+.scoreboard {
+  font-family: var(--font-mono);
+}
+.score-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px dashed rgba(22,50,79,0.2);
+  font-size: 1.1rem;
+}
+.score-row .rank { color: var(--gold); font-weight: 700; width: 2em; }
+.score-row .points { font-weight: 700; color: var(--navy); }
+
+/* --- Live answer bars (host/TV) --- */
+.bar-row { margin-bottom: 14px; }
+.bar-label { font-weight: 700; margin-bottom: 4px; font-family: var(--font-body); }
+.bar-track { background: rgba(22,50,79,0.08); border-radius: 999px; height: 22px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--sky); border-radius: 999px; transition: width 0.4s ease; }
+.bar-fill.correct { background: var(--green); }
+
+/* --- Waves footer --- */
+.waves {
+  height: 40px;
+  background: repeating-radial-gradient(circle at 0 -10px, transparent 0, transparent 8px, var(--sky) 9px, var(--sky) 10px, transparent 11px);
+  opacity: 0.35;
+}
+
+/* --- Utility --- */
+.center { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.muted { color: rgba(22,50,79,0.6); }
+.hidden { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

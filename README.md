@@ -1,1 +1,59 @@
-# baby_shower
+# Trivia + Ruleta del Baby Shower 🚢
+
+Juego en vivo: los invitados responden trivia desde su celular y todo se
+proyecta en tiempo real en la TV.
+
+## Archivos
+- `index.html` + `player.js` → página que abren los invitados (celular)
+- `host.html` + `host.js` → panel que proyectas en la TV (lo controlas tú)
+- `shared-data.js` → **aquí editas** preguntas, retos y el título del evento
+- `firebase-config.js` → aquí pegas tus claves de Firebase (paso 1)
+- `styles.css` → estilos, no hace falta tocarlo
+
+## Paso 1 — Crear el proyecto de Firebase (gratis, 5 min)
+
+1. Ve a https://console.firebase.google.com y entra con tu cuenta de Google.
+2. Clic en **"Crear un proyecto"**, ponle un nombre (ej. `babyshower-juego`) y continúa (puedes desactivar Google Analytics, no lo necesitas).
+3. En el menú lateral, ve a **Compilación → Realtime Database** → **Crear base de datos**.
+   - Elige la región más cercana.
+   - Selecciona **"Iniciar en modo de prueba"** (así los celulares pueden escribir sin loguearse — es temporal, solo para el evento).
+4. Ve a **⚙️ Configuración del proyecto** (ícono de engranaje arriba a la izquierda) → pestaña **General**.
+5. Baja hasta **"Tus apps"** → clic en el ícono `</>` (Web) → ponle un nombre → **Registrar app**.
+6. Firebase te muestra un bloque `firebaseConfig = { ... }`. Copia esos valores.
+
+## Paso 2 — Pegar tus claves
+
+Abre `firebase-config.js` y reemplaza cada `"PEGA_AQUI..."` con lo que copiaste de Firebase. Guarda el archivo.
+
+## Paso 3 — Personalizar preguntas y retos
+
+Abre `shared-data.js` y edita:
+- `EVENT_TITLE`: el título que se ve en la TV y en el celular
+- `QUESTIONS`: cada pregunta tiene 4 opciones y `correct` (0, 1, 2 o 3 = cuál es la correcta). Ya dejé unas preguntas de ejemplo — las que dicen `// EDITA` son sobre los papás, cámbialas por la respuesta real.
+- `RETOS`: la lista de retos de la ruleta, agrega/quita los que quieras.
+
+## Paso 4 — Subir a GitHub Pages
+
+1. Crea un repositorio nuevo en GitHub (puede ser público).
+2. Sube estos archivos a la raíz del repositorio (arrastrarlos en la web de GitHub funciona).
+3. Ve a **Settings → Pages** del repositorio → en "Source" elige la rama `main` y carpeta `/root` → **Save**.
+4. En 1-2 minutos tu sitio queda en:
+   `https://tu-usuario.github.io/tu-repositorio/`
+
+## Paso 5 — El día del evento
+
+- **Tú (anfitrión)**: abre en tu celular o laptop
+  `https://tu-usuario.github.io/tu-repositorio/host.html`
+  y proyéctalo en la TV (por cable HDMI, Chromecast o AirPlay).
+- **Invitados**: entran a
+  `https://tu-usuario.github.io/tu-repositorio/index.html`
+  (comparte el link o genera un QR gratis en https://www.qr-code-generator.com pegando ese link).
+- Cuando todos se hayan unido, en el panel de la TV presiona **"Empezar trivia"**.
+- Por cada pregunta: espera a que respondan → **"Mostrar respuesta"** → **"Siguiente pregunta"**.
+- Al terminar, se muestra la tabla de posiciones automáticamente.
+- La pestaña **"Ruleta de retos"** la puedes usar en cualquier momento, independiente de la trivia.
+
+## Notas
+- El modo de prueba de Firebase expira en 30 días — para un evento único no hay problema, pero si quieres reutilizar el proyecto después, ajusta las reglas de la base de datos.
+- Si quieres reiniciar puntajes para practicar antes del evento, usa el botón **"Reiniciar juego"** en la pantalla final.
+- Todo es gratis dentro del plan Spark de Firebase, más que suficiente para una fiesta.

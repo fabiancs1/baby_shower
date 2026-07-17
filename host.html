@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel del Baby Shower — TV</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .wrap { max-width: 900px; margin: 0 auto; padding: 30px 20px 60px; }
+  .tabs { display:flex; gap:10px; margin: 18px 0 24px; }
+  .tab { flex:1; }
+  .tab-panel.hidden { display:none; }
+  .qr-hint { font-family: var(--font-mono); font-size:0.85rem; }
+  .player-count { font-family: var(--font-mono); font-weight:700; }
+  .reto-display { font-size: 1.8rem; font-family: var(--font-display); text-align:center; padding: 30px; }
+  .wheel-emoji { font-size: 4rem; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="center" style="margin-bottom:10px;">
+    <div class="eyebrow">PANEL DEL ANFITRIÓN — proyectar en la TV</div>
+    <h1 style="text-align:center;" id="eventTitle"></h1>
+    <p class="muted qr-hint" id="joinHint">Los invitados entran desde: <span id="linkText"></span></p>
+  </div>
+  <div class="rope-divider" style="margin-bottom:20px;"></div>
+
+  <div class="tabs">
+    <button class="btn btn-secondary tab" onclick="showTab('trivia')">🧠 Trivia</button>
+    <button class="btn btn-outline tab" onclick="showTab('ruleta')">🎡 Ruleta de retos</button>
+  </div>
+
+  <!-- ===== TRIVIA ===== -->
+  <section id="tab-trivia" class="tab-panel">
+
+    <div class="card center" id="lobbyCard">
+      <p class="eyebrow">JUGADORES CONECTADOS</p>
+      <p class="player-count" id="playerCount" style="font-size:2rem;">0</p>
+      <button class="btn btn-primary" style="margin-top:12px;" onclick="startTrivia()">Empezar trivia</button>
+    </div>
+
+    <div class="card hidden" id="questionCard">
+      <div class="eyebrow" id="qCounter"></div>
+      <h2 style="margin:10px 0 20px;" id="qText"></h2>
+      <div id="barsList"></div>
+      <div class="center" style="margin-top:18px;gap:10px;">
+        <button class="btn btn-secondary" onclick="revealAnswer()" id="revealBtn">Mostrar respuesta</button>
+        <button class="btn btn-primary hidden" onclick="nextQuestion()" id="nextBtn">Siguiente pregunta →</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="endCard">
+      <h2 class="center">🏆 Tabla de posiciones</h2>
+      <div class="scoreboard" id="leaderboard" style="margin-top:16px;"></div>
+      <div class="center" style="margin-top:18px;">
+        <button class="btn btn-outline" onclick="resetGame()">Reiniciar juego</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RULETA ===== -->
+  <section id="tab-ruleta" class="tab-panel hidden">
+    <div class="card center">
+      <div class="wheel-emoji" id="wheelEmoji">🎡</div>
+      <div class="reto-display" id="retoText">Presiona "Girar" para elegir un reto</div>
+      <button class="btn btn-primary" onclick="spinRoulette()">Girar la ruleta</button>
+    </div>
+  </section>
+
+  <div class="waves" style="margin-top:30px;"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared-data.js"></script>
+<script src="firebase-config.js"></script>
+<script src="host.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Trivia del Baby Shower</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div style="max-width:480px;margin:0 auto;padding:20px;">
+
+  <div class="center" style="margin-bottom:18px;">
+    <div class="eyebrow" id="eventTitleTag">TRIVIA EN VIVO</div>
+    <h1 style="font-size:1.6rem;text-align:center;" id="eventTitle"></h1>
+  </div>
+  <div class="rope-divider" style="margin-bottom:22px;"></div>
+
+  <!-- PANTALLA: unirse -->
+  <section id="joinScreen" class="card center">
+    <h2 style="margin-bottom:6px;">¡Súbete a bordo! ⚓</h2>
+    <p class="muted" style="text-align:center;margin-top:4px;">Escribe tu nombre para jugar desde tu celular</p>
+    <input id="nameInput" type="text" placeholder="Tu nombre" maxlength="20"
+      style="width:100%;padding:14px;font-size:1.1rem;border-radius:12px;border:2px solid var(--sky);margin:16px 0;font-family:var(--font-body);">
+    <button class="btn btn-primary" style="width:100%;" onclick="joinGame()">Entrar al juego</button>
+    <p id="joinError" class="muted" style="color:var(--coral);"></p>
+  </section>
+
+  <!-- PANTALLA: esperando al anfitrión -->
+  <section id="waitScreen" class="card center hidden">
+    <h2>¡Ya estás a bordo! 🚢</h2>
+    <p class="muted" style="text-align:center;">Mira la pantalla principal. La trivia empieza pronto...</p>
+  </section>
+
+  <!-- PANTALLA: pregunta activa -->
+  <section id="questionScreen" class="card hidden">
+    <div class="eyebrow" id="qCounter"></div>
+    <h2 style="margin:10px 0 18px;" id="qText"></h2>
+    <div id="optionsList"></div>
+  </section>
+
+  <!-- PANTALLA: esperando resultados -->
+  <section id="answeredScreen" class="card center hidden">
+    <h2>Respuesta enviada ✓</h2>
+    <p class="muted">Esperando a los demás...</p>
+  </section>
+
+  <!-- PANTALLA: resultado de la pregunta -->
+  <section id="resultScreen" class="card center hidden">
+    <h2 id="resultTitle"></h2>
+    <p class="muted" id="resultSub"></p>
+    <div class="rope-divider" style="margin:16px 0;"></div>
+    <p class="eyebrow">TU PUNTAJE</p>
+    <p style="font-family:var(--font-mono);font-size:2rem;font-weight:700;" id="myScore">0</p>
+  </section>
+
+  <!-- PANTALLA: fin del juego -->
+  <section id="endScreen" class="card center hidden">
+    <h2>¡Trivia terminada! 🎉</h2>
+    <p class="eyebrow" style="margin-top:10px;">TU PUNTAJE FINAL</p>
+    <p style="font-family:var(--font-mono);font-size:2.4rem;font-weight:700;" id="finalScore">0</p>
+  </section>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared-data.js"></script>
+<script src="firebase-config.js"></script>
+<script src="player.js"></script>
+</body>
+</html>
