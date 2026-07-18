@@ -1,3 +1,6 @@
+// Segundos que dura cada pregunta antes de revelarse sola (el anfitrión también puede revelar antes)
+const QUESTION_SECONDS = 20;
+
 /* ============================================================
    EDITA AQUÍ tus preguntas y retos antes del evento.
    No necesitas tocar ningún otro archivo para personalizar el juego.

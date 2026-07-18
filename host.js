@@ -1,5 +1,18 @@
 document.getElementById('eventTitle').textContent = EVENT_TITLE;
-document.getElementById('linkText').textContent = location.href.replace('host.html', 'index.html');
+const joinLink = location.href.replace('host.html', 'index.html');
+document.getElementById('linkText').textContent = joinLink;
+document.getElementById('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(joinLink);
+updateSoundButtons();
+
+function copyJoinLink() {
+  navigator.clipboard.writeText(joinLink).then(() => {
+    const btn = event.target;
+    const original = btn.textContent;
+    btn.textContent = '¡Copiado! ✓';
+    setTimeout(() => { btn.textContent = original; }, 1600);
+  }).catch(() => alert('No se pudo copiar. Copia el link manualmente: ' + joinLink));
+  playTapChime();
+}
 
 function showTab(tab) {
   document.getElementById('tab-trivia').classList.toggle('hidden', tab !== 'trivia');
@@ -29,12 +42,15 @@ function removePlayer(id) {
 
 // --- Control del estado del juego ---
 function startTrivia() {
-  db.ref('game').set({ state: 'question', currentQuestion: 0 });
+  db.ref('game').set({ state: 'question', currentQuestion: 0, questionStartTime: Date.now() });
   document.getElementById('lobbyCard').classList.add('hidden');
   document.getElementById('endCard').classList.add('hidden');
   document.getElementById('questionCard').classList.remove('hidden');
   watchCurrentQuestion(0);
 }
+
+let questionTimerInterval = null;
+let questionTimeout = null;
 
 function watchCurrentQuestion(qi) {
   const q = QUESTIONS[qi];
@@ -46,6 +62,8 @@ function watchCurrentQuestion(qi) {
   document.getElementById('qText').textContent = q.text;
   document.getElementById('revealBtn').classList.remove('hidden');
   document.getElementById('nextBtn').classList.add('hidden');
+
+  startQuestionTimer();
 
   const barsList = document.getElementById('barsList');
   barsList.innerHTML = '';
@@ -72,7 +90,29 @@ function watchCurrentQuestion(qi) {
   });
 }
 
+function startQuestionTimer() {
+  clearQuestionTimer();
+  const fill = document.getElementById('qtimerFill');
+  fill.style.transition = 'none';
+  fill.style.width = '100%';
+  void fill.offsetWidth;
+  fill.style.transition = `width ${QUESTION_SECONDS}s linear`;
+  fill.style.width = '0%';
+
+  questionTimeout = setTimeout(() => {
+    if (!document.getElementById('revealBtn').classList.contains('hidden')) {
+      revealAnswer();
+    }
+  }, QUESTION_SECONDS * 1000);
+}
+
+function clearQuestionTimer() {
+  if (questionTimeout) { clearTimeout(questionTimeout); questionTimeout = null; }
+  if (questionTimerInterval) { clearInterval(questionTimerInterval); questionTimerInterval = null; }
+}
+
 function revealAnswer() {
+  clearQuestionTimer();
   const qi = currentIndex();
   const q = QUESTIONS[qi];
   document.getElementById(`bar-${q.correct}`).classList.add('correct');
@@ -101,7 +141,7 @@ function nextQuestion() {
     endTrivia();
     return;
   }
-  db.ref('game').set({ state: 'question', currentQuestion: qi });
+  db.ref('game').set({ state: 'question', currentQuestion: qi, questionStartTime: Date.now() });
   watchCurrentQuestion(qi);
 }
 
@@ -110,6 +150,7 @@ function currentIndex() {
 }
 
 function endTrivia() {
+  clearQuestionTimer();
   db.ref('game').update({ state: 'end' });
   document.getElementById('questionCard').classList.add('hidden');
   const endCard = document.getElementById('endCard');
@@ -134,6 +175,7 @@ function confirmEndEarly() {
 }
 
 function newRound() {
+  clearQuestionTimer();
   if (!confirm('Esto reinicia los puntajes a 0 pero mantiene a los invitados conectados. ¿Continuar?')) return;
   db.ref('players').once('value', snap => {
     const players = snap.val() || {};

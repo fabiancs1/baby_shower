@@ -22,6 +22,10 @@ proyecta en tiempo real en la TV.
 - **"Terminar trivia ahora"**: botón para el anfitrión si quiere cortar la trivia antes de la última pregunta
 - **Dos formas de reiniciar** al final: "jugar otra ronda" (mismos invitados, puntajes en 0) o "reiniciar todo" (borra invitados también)
 - Los invitados pueden **cambiar su nombre** o **salir del juego** ellos mismos desde su celular (botones en la pantalla de espera y en la de fin del juego)
+- **Botón de silenciar** 🔊/🔇 en la esquina superior (TV y celular), se recuerda entre sesiones
+- **Código QR automático** en la TV para que los invitados escaneen y entren sin escribir el link, más un botón de "copiar link"
+- **Temporizador de 20 segundos por pregunta** con barra visual sincronizada entre la TV y los celulares — si nadie revela antes, se muestra la respuesta sola
+- Cada invitado ve su **posición en el ranking** ("Vas en el puesto #3 de 12") después de cada pregunta, no solo al final
 
 ## Organización de archivos
 Se recomienda dejar todo en la raíz del repositorio (como ya lo tienes funcionando) — es lo más simple para GitHub Pages y evita romper los links relativos entre archivos. Si en algún momento quieres organizarlo en carpetas (`/css`, `/js`), se puede, pero hay que actualizar las rutas en los `<script>` y `<link>` de `index.html` y `host.html`; dado que ya tienes el link funcionando, no lo recomiendo por ahora.
@@ -47,6 +51,7 @@ Abre `shared-data.js` y edita:
 - `EVENT_TITLE`: el título que se ve en la TV y en el celular
 - `QUESTIONS`: cada pregunta tiene 4 opciones y `correct` (0, 1, 2 o 3 = cuál es la correcta). Ya dejé unas preguntas de ejemplo — las que dicen `// EDITA` son sobre los papás, cámbialas por la respuesta real.
 - `RETOS`: la lista de retos de la ruleta, agrega/quita los que quieras.
+- `QUESTION_SECONDS`: cuántos segundos dura cada pregunta antes de revelarse sola (por defecto 20).
 
 ## Paso 4 — Subir a GitHub Pages
 

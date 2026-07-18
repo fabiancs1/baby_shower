@@ -59,7 +59,22 @@ function _tone(freq, startTime, duration, ctx, type = 'sine', gain = 0.12) {
   osc.stop(startTime + duration);
 }
 
+/* --- Control de sonido (silenciar/activar) --- */
+let soundEnabled = localStorage.getItem('bshower_sound') !== 'off';
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem('bshower_sound', soundEnabled ? 'on' : 'off');
+  updateSoundButtons();
+  if (soundEnabled) playTapChime();
+}
+function updateSoundButtons() {
+  document.querySelectorAll('.sound-toggle-btn').forEach(b => {
+    b.textContent = soundEnabled ? '🔊' : '🔇';
+  });
+}
+
 function playSuccessChime() {
+  if (!soundEnabled) return;
   const ctx = _getCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
@@ -67,6 +82,7 @@ function playSuccessChime() {
 }
 
 function playWrongChime() {
+  if (!soundEnabled) return;
   const ctx = _getCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
@@ -75,12 +91,14 @@ function playWrongChime() {
 }
 
 function playTapChime() {
+  if (!soundEnabled) return;
   const ctx = _getCtx();
   if (!ctx) return;
   _tone(440, ctx.currentTime, 0.12, ctx, 'sine', 0.08);
 }
 
 function playFanfare() {
+  if (!soundEnabled) return;
   const ctx = _getCtx();
   if (!ctx) return;
   const now = ctx.currentTime;

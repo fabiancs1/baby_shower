@@ -1,4 +1,5 @@
 document.getElementById('eventTitle').textContent = EVENT_TITLE;
+updateSoundButtons();
 
 let playerId = localStorage.getItem('bshower_playerId');
 let myScore = 0;
@@ -98,6 +99,7 @@ function renderState(g) {
     } else {
       renderQuestion(qi);
       show('questionScreen');
+      startPlayerTimer(g.questionStartTime);
     }
   } else if (g.state === 'reveal') {
     renderResult(g.currentQuestion);
@@ -110,6 +112,18 @@ function renderState(g) {
     }
     show('endScreen');
   }
+}
+
+function startPlayerTimer(startTime) {
+  const fill = document.getElementById('qtimerFill');
+  if (!fill || !startTime) return;
+  const elapsed = (Date.now() - startTime) / 1000;
+  const remaining = Math.max(QUESTION_SECONDS - elapsed, 0.3);
+  fill.style.transition = 'none';
+  fill.style.width = Math.max((remaining / QUESTION_SECONDS) * 100, 0) + '%';
+  void fill.offsetWidth;
+  fill.style.transition = `width ${remaining}s linear`;
+  fill.style.width = '0%';
 }
 
 function renderQuestion(qi) {
@@ -163,6 +177,16 @@ function renderResult(qi) {
       title.textContent = 'No respondiste a tiempo';
       sub.textContent = `La respuesta era: ${q.options[q.correct]}`;
       playWrongChime();
+    }
+  });
+
+  db.ref('players').once('value', snap => {
+    const players = snap.val() || {};
+    const sorted = Object.entries(players).sort((a, b) => (b[1].score || 0) - (a[1].score || 0));
+    const myRank = sorted.findIndex(([id]) => id === playerId) + 1;
+    const rankLine = document.getElementById('rankLine');
+    if (rankLine && myRank > 0) {
+      rankLine.textContent = `Vas en el puesto #${myRank} de ${sorted.length}`;
     }
   });
 }
