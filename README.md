@@ -37,6 +37,8 @@ El avatar se dibuja con código (no son imágenes subidas), así que no agrega p
 - `effects.js` → confeti, sonidos y avatares (no hace falta tocarlo, pero debe subirse igual)
 
 ## Novedades de esta versión
+- **Arreglado:** ya no hace falta refrescar para ver la encuesta de predicciones — ahora es un requisito real: el invitado no puede pasar al menú hasta enviarla, sin importar lo que esté pasando en el juego en ese momento.
+- **Nueva categoría de trivia: ⚽ Fútbol** (Messi, Ronaldo y datos generales), en el mismo estilo 8-bit. El anfitrión ahora elige entre dos trivias (Bebé / Fútbol) desde la TV, además de la ruleta.
 - Confeti al responder correcto y al terminar la trivia (en el celular y en la TV)
 - Sonidos sutiles de acierto/error/fanfarria (se generan solos, no necesitan archivos de audio)
 - Transiciones suaves entre pantallas
@@ -74,7 +76,7 @@ Abre `firebase-config.js` y reemplaza cada `"PEGA_AQUI..."` con lo que copiaste 
 
 Abre `shared-data.js` y edita:
 - `EVENT_TITLE`: el título que se ve en la TV y en el celular
-- `QUESTIONS`: cada pregunta tiene 4 opciones y `correct` (0, 1, 2 o 3 = cuál es la correcta). Ya dejé unas preguntas de ejemplo — las que dicen `// EDITA` son sobre los papás, cámbialas por la respuesta real.
+- `TRIVIA_CATEGORIES`: aquí están las dos trivias (`bebe` y `futbol`). Cada una tiene `name`, `icon` y `questions` (4 opciones y `correct` = índice 0-3 de la respuesta correcta). Puedes editar las preguntas existentes, agregar más, o incluso crear una tercera categoría copiando el formato y agregándola también en `GAMES`.
 - `RETOS`: la lista de retos de la ruleta, agrega/quita los que quieras.
 - `QUESTION_SECONDS`: cuántos segundos dura cada pregunta antes de revelarse sola (por defecto 20).
 - `SURVEY_QUESTIONS`: las preguntas de la encuesta de predicciones que ven los invitados al registrarse.

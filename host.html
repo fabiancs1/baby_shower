@@ -41,6 +41,7 @@
   <div class="item anchor" style="left:6%;">⚓</div>
   <div class="item anchor" style="right:8%;top:12%;animation-delay:2s;">⚓</div>
   <div class="item boat">🚢</div>
+  <div class="item ball" style="animation-delay:5s;">⚽</div>
   <div class="item bubble" style="left:20%;animation-duration:11s;">🫧</div>
   <div class="item bubble" style="left:55%;animation-duration:9s;animation-delay:4s;">🫧</div>
   <div class="item bubble" style="left:85%;animation-duration:13s;animation-delay:2s;">🫧</div>
@@ -94,9 +95,9 @@
     <div class="win-card center" id="triviaIntroCard">
       <div class="win-titlebar" style="width:100%;"><span>TRIVIA.EXE</span><span class="win-dots">● ●</span></div>
       <div class="win-body-pad center">
-        <div class="float-icon" style="font-size:2.4rem;">🧠</div>
-        <h2>Trivia del Bebé</h2>
-        <p class="muted center">{{COUNT}} preguntas · {{SECONDS}}s cada una</p>
+        <div class="float-icon" id="triviaIcon" style="font-size:2.4rem;">🧠</div>
+        <h2 id="triviaTitle">Trivia</h2>
+        <p class="muted center" id="triviaMeta"></p>
         <button class="btn btn-primary pulse" style="margin-top:14px;" onclick="startTrivia()">Empezar trivia</button>
       </div>
     </div>

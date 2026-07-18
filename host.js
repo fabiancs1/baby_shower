@@ -61,19 +61,25 @@ function renderGameSelector() {
 }
 renderGameSelector();
 
-document.getElementById('triviaIntroCard').innerHTML = document.getElementById('triviaIntroCard').innerHTML
-  .replace('{{COUNT}}', QUESTIONS.length)
-  .replace('{{SECONDS}}', QUESTION_SECONDS);
+let activeCategory = null; // categoría de trivia activa ('bebe' | 'futbol')
 
 function selectGame(id) {
   playTapChime();
-  if (id === 'trivia') {
+  const game = GAMES.find(g => g.id === id);
+  if (!game) return;
+
+  if (game.kind === 'trivia') {
+    activeCategory = game.category;
+    const set = TRIVIA_CATEGORIES[activeCategory];
+    document.getElementById('triviaIcon').textContent = set.icon;
+    document.getElementById('triviaTitle').textContent = set.name;
+    document.getElementById('triviaMeta').textContent = `${set.questions.length} preguntas · ${QUESTION_SECONDS}s cada una`;
     document.getElementById('menuPanel').classList.add('hidden');
     document.getElementById('triviaPanel').classList.remove('hidden');
     document.getElementById('triviaIntroCard').classList.remove('hidden');
     document.getElementById('questionCard').classList.add('hidden');
     document.getElementById('endCard').classList.add('hidden');
-  } else if (id === 'roulette') {
+  } else if (game.kind === 'roulette') {
     document.getElementById('menuPanel').classList.add('hidden');
     document.getElementById('roulettePanel').classList.remove('hidden');
     db.ref('game').set({ screen: 'roulette' });
@@ -82,6 +88,7 @@ function selectGame(id) {
 
 function backToMenu() {
   clearQuestionTimer();
+  activeCategory = null;
   db.ref('game').set({ screen: 'menu' });
   document.getElementById('triviaPanel').classList.add('hidden');
   document.getElementById('menuPanel').classList.remove('hidden');
@@ -140,7 +147,7 @@ let questionTimerInterval = null;
 let questionTimeout = null;
 
 function startTrivia() {
-  db.ref('game').set({ screen: 'trivia', state: 'question', currentQuestion: 0, questionStartTime: Date.now() });
+  db.ref('game').set({ screen: 'trivia', category: activeCategory, state: 'question', currentQuestion: 0, questionStartTime: Date.now() });
   document.getElementById('triviaIntroCard').classList.add('hidden');
   document.getElementById('endCard').classList.add('hidden');
   document.getElementById('questionCard').classList.remove('hidden');
@@ -148,12 +155,13 @@ function startTrivia() {
 }
 
 function watchCurrentQuestion(qi) {
-  const q = QUESTIONS[qi];
+  const questions = TRIVIA_CATEGORIES[activeCategory].questions;
+  const q = questions[qi];
   const qCard = document.getElementById('questionCard');
   qCard.classList.remove('screen-enter');
   void qCard.offsetWidth;
   qCard.classList.add('screen-enter');
-  document.getElementById('qCounter').textContent = `PREGUNTA ${qi + 1} DE ${QUESTIONS.length}`;
+  document.getElementById('qCounter').textContent = `PREGUNTA ${qi + 1} DE ${questions.length}`;
   document.getElementById('qText').textContent = q.text;
   document.getElementById('revealBtn').classList.remove('hidden');
   document.getElementById('nextBtn').classList.add('hidden');
@@ -171,8 +179,9 @@ function watchCurrentQuestion(qi) {
     barsList.appendChild(row);
   });
 
-  db.ref(`answers/${qi}`).off();
-  db.ref(`answers/${qi}`).on('value', snap => {
+  const answersRef = `answers/${activeCategory}_${qi}`;
+  db.ref(answersRef).off();
+  db.ref(answersRef).on('value', snap => {
     const answers = snap.val() || {};
     const total = Object.keys(answers).length || 1;
     const counts = q.options.map(() => 0);
@@ -209,14 +218,15 @@ function clearQuestionTimer() {
 function revealAnswer() {
   clearQuestionTimer();
   const qi = currentIndex();
-  const q = QUESTIONS[qi];
+  const questions = TRIVIA_CATEGORIES[activeCategory].questions;
+  const q = questions[qi];
   document.getElementById(`bar-${q.correct}`).classList.add('correct');
   playSuccessChime();
   burstConfetti(1200, 30);
 
   db.ref('game').update({ state: 'reveal' });
 
-  db.ref(`answers/${qi}`).once('value', snap => {
+  db.ref(`answers/${activeCategory}_${qi}`).once('value', snap => {
     const answers = snap.val() || {};
     Object.entries(answers).forEach(([pid, a]) => {
       if (a.correct) {
@@ -230,12 +240,13 @@ function revealAnswer() {
 }
 
 function nextQuestion() {
+  const questions = TRIVIA_CATEGORIES[activeCategory].questions;
   const qi = currentIndex() + 1;
-  if (qi >= QUESTIONS.length) {
+  if (qi >= questions.length) {
     endTrivia();
     return;
   }
-  db.ref('game').set({ screen: 'trivia', state: 'question', currentQuestion: qi, questionStartTime: Date.now() });
+  db.ref('game').set({ screen: 'trivia', category: activeCategory, state: 'question', currentQuestion: qi, questionStartTime: Date.now() });
   watchCurrentQuestion(qi);
 }
 
@@ -279,6 +290,7 @@ function newRound() {
   });
   db.ref('answers').remove();
   db.ref('game').set({ screen: 'menu' });
+  activeCategory = null;
   document.getElementById('endCard').classList.add('hidden');
   document.getElementById('triviaPanel').classList.add('hidden');
   document.getElementById('menuPanel').classList.remove('hidden');
@@ -291,6 +303,7 @@ function resetAll() {
   db.ref('answers').remove();
   db.ref('predictions').remove();
   predictionsLoaded = false;
+  activeCategory = null;
   document.getElementById('endCard').classList.add('hidden');
   document.getElementById('triviaPanel').classList.add('hidden');
   document.getElementById('menuPanel').classList.remove('hidden');

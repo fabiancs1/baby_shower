@@ -5,6 +5,8 @@ let playerId = localStorage.getItem('bshower_playerId');
 let myScore = 0;
 let answeredQuestionIndex = -1; // última pregunta de trivia que ya respondí
 let currentAvatar = { gender: 'nino', hair: 'corto' };
+let surveyCompleted = false; // requisito: no pasar al menú hasta llenar la encuesta
+let currentTriviaCategory = null; // categoría de trivia activa ('bebe' | 'futbol')
 
 const ALL_SCREENS = [
   'joinScreen','surveyScreen','menuScreen',
@@ -72,6 +74,7 @@ function joinGame() {
   ref.set({ name: name, score: 0, avatar: currentAvatar });
   document.getElementById('profileChip').classList.remove('hidden');
   updateProfileChip(name);
+  surveyCompleted = false;
   renderSurveyForm();
   show('surveyScreen');
   startListening();
@@ -106,9 +109,12 @@ function submitSurvey() {
     if (val) data[q.id] = val;
   });
   db.ref('predictions/' + playerId).set(data);
+  surveyCompleted = true;
   playSuccessChime();
   burstConfetti(1000, 30);
-  show('menuScreen');
+  // Ahora sí, mostrar el estado real del juego (puede que el anfitrión ya haya
+  // activado un juego mientras el invitado llenaba la encuesta).
+  db.ref('game').once('value').then(snap => renderState(snap.val() || { screen: 'menu' }));
 }
 
 /* ============================================================
@@ -201,13 +207,24 @@ function startListening() {
 }
 
 function renderState(g) {
+  // Requisito: mientras no se haya enviado la encuesta de predicciones,
+  // el invitado se queda en esa pantalla sin importar qué esté pasando
+  // en el juego (así no hace falta refrescar ni hay parpadeos al menú).
+  if (!surveyCompleted) {
+    if (document.getElementById('surveyScreen').classList.contains('hidden')) {
+      show('surveyScreen');
+    }
+    return;
+  }
+
   const screen = g.screen || 'menu';
 
   if (screen === 'menu') {
     renderGamesMenu(null);
     show('menuScreen');
   } else if (screen === 'trivia') {
-    renderGamesMenu('trivia');
+    currentTriviaCategory = g.category || 'bebe';
+    renderGamesMenu('trivia-' + currentTriviaCategory);
     if (g.state === 'question') {
       const qi = g.currentQuestion;
       if (qi === answeredQuestionIndex) {
@@ -247,8 +264,9 @@ function startPlayerTimer(startTime) {
 }
 
 function renderQuestion(qi) {
-  const q = QUESTIONS[qi];
-  document.getElementById('qCounter').textContent = `PREGUNTA ${qi + 1} DE ${QUESTIONS.length}`;
+  const questions = TRIVIA_CATEGORIES[currentTriviaCategory].questions;
+  const q = questions[qi];
+  document.getElementById('qCounter').textContent = `PREGUNTA ${qi + 1} DE ${questions.length}`;
   document.getElementById('qText').textContent = q.text;
   const list = document.getElementById('optionsList');
   list.innerHTML = '';
@@ -268,9 +286,10 @@ function answer(qi, optionIndex, btnEl) {
   document.querySelectorAll('#optionsList .option').forEach(b => b.disabled = true);
   btnEl.classList.add('selected');
 
-  const q = QUESTIONS[qi];
+  const questions = TRIVIA_CATEGORIES[currentTriviaCategory].questions;
+  const q = questions[qi];
   const isCorrect = optionIndex === q.correct;
-  db.ref(`answers/${qi}/${playerId}`).set({
+  db.ref(`answers/${currentTriviaCategory}_${qi}/${playerId}`).set({
     name: localStorage.getItem('bshower_playerName') || 'Invitado',
     optionIndex: optionIndex,
     correct: isCorrect
@@ -279,8 +298,9 @@ function answer(qi, optionIndex, btnEl) {
 }
 
 function renderResult(qi) {
-  const q = QUESTIONS[qi];
-  db.ref(`answers/${qi}/${playerId}`).once('value', snap => {
+  const questions = TRIVIA_CATEGORIES[currentTriviaCategory].questions;
+  const q = questions[qi];
+  db.ref(`answers/${currentTriviaCategory}_${qi}/${playerId}`).once('value', snap => {
     const a = snap.val();
     const title = document.getElementById('resultTitle');
     const sub = document.getElementById('resultSub');
@@ -321,12 +341,13 @@ if (playerId) {
       if (p.avatar) localStorage.setItem('bshower_avatar', JSON.stringify(p.avatar));
       document.getElementById('profileChip').classList.remove('hidden');
       updateProfileChip(p.name);
-      startListening();
       db.ref('predictions/' + playerId).once('value', predSnap => {
-        if (!predSnap.exists()) {
+        surveyCompleted = predSnap.exists();
+        if (!surveyCompleted) {
           renderSurveyForm();
           show('surveyScreen');
         }
+        startListening();
       });
     } else {
       localStorage.removeItem('bshower_playerId');
