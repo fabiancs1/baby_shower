@@ -3,7 +3,16 @@
 Juego en vivo: los invitados responden trivia desde su celular y todo se
 proyecta en tiempo real en la TV.
 
-## Cómo funciona ahora (flujo completo)
+## Nuevo look: retro 8-bit 🕹️
+Todo el sitio ahora tiene estética de "ventanas de escritorio" pixel art: barras de título tipo `NOMBRE.EXE`, bordes gruesos, sombras duras, y una fuente pixel para los encabezados.
+
+## Creador de mini-avatar
+Al registrarse, cada invitado arma su propio avatar pixel antes de escribir su nombre:
+- Elige **Niño / Niña** (cambia el color de la ropita)
+- Elige uno de **3 peinados**: corto, largo o rizado
+- Ve una vista previa en vivo mientras decide
+
+El avatar se dibuja con código (no son imágenes subidas), así que no agrega peso a la página, y aparece automáticamente en la lista de invitados de la TV, en el ranking y en las predicciones.
 
 **Invitados (`index.html`)**
 1. Se registran con su nombre

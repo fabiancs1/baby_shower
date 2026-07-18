@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Press+Start+2P&display=swap');
 
 :root {
   --navy: #16324F;
@@ -9,10 +9,13 @@
   --coral: #D96C6C;
   --green: #4CAF7D;
   --white: #FFFFFF;
+  --mint: #BFE0D9;
+  --mint-deep: #8FC4B8;
 
   --font-display: 'Baloo 2', system-ui, sans-serif;
   --font-body: 'Nunito', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+  --font-pixel: 'Press Start 2P', monospace;
 }
 
 * { box-sizing: border-box; }
@@ -28,8 +31,46 @@ html, body {
 
 body {
   background-image:
-    radial-gradient(circle at 10% 15%, rgba(111,168,214,0.18) 0, transparent 40%),
-    radial-gradient(circle at 90% 85%, rgba(232,163,61,0.15) 0, transparent 45%);
+    linear-gradient(180deg, var(--mint) 0%, var(--mint) 55%, var(--mint-deep) 55%, var(--mint-deep) 100%);
+  background-attachment: fixed;
+  image-rendering: pixelated;
+}
+
+/* --- Ventana estilo escritorio retro (reemplaza .card visualmente) --- */
+.win-card {
+  background: var(--cream);
+  border: 3px solid var(--navy-deep);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 rgba(12,32,56,0.25);
+  overflow: hidden;
+  margin-bottom: 0;
+}
+.win-titlebar {
+  background: var(--navy-deep);
+  color: var(--cream);
+  font-family: var(--font-pixel);
+  font-size: 0.62rem;
+  letter-spacing: 0.03em;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 3px solid var(--navy-deep);
+}
+.win-titlebar .win-dots { color: var(--gold); letter-spacing: 2px; }
+.win-body { padding: 22px; }
+
+.pixel-heading {
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--navy-deep);
+}
+.pixel-label {
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  color: var(--navy);
+  letter-spacing: 0.04em;
 }
 
 /* --- Rope divider, the signature motif --- */
@@ -66,7 +107,7 @@ h1, h2, h3 {
   font-weight: 700;
   font-size: 1.05rem;
   border: none;
-  border-radius: 14px;
+  border-radius: 0;
   padding: 16px 28px;
   cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
@@ -85,9 +126,10 @@ h1, h2, h3 {
 /* --- Card --- */
 .card {
   background: var(--white);
-  border-radius: 20px;
+  border: 3px solid var(--navy-deep);
+  border-radius: 0;
   padding: 28px;
-  box-shadow: 0 10px 30px rgba(12,32,56,0.12);
+  box-shadow: 5px 5px 0 rgba(12,32,56,0.2);
 }
 
 /* --- Answer option button --- */
@@ -100,7 +142,7 @@ h1, h2, h3 {
   font-size: 1.05rem;
   padding: 16px 18px;
   margin-bottom: 12px;
-  border-radius: 14px;
+  border-radius: 0;
   border: 2px solid var(--sky);
   background: var(--white);
   color: var(--navy-deep);
@@ -271,11 +313,38 @@ body > *:not(.bg-deco) { position: relative; z-index: 1; }
   to { opacity: 1; transform: scale(1); }
 }
 
-/* --- Selector de juegos (menú del anfitrión / invitado) --- */
+/* --- Constructor de avatar --- */
+.avatar-preview-frame {
+  width: 96px; height: 112px;
+  margin: 0 auto 16px;
+  background: var(--white);
+  border: 3px solid var(--navy-deep);
+  box-shadow: 3px 3px 0 rgba(12,32,56,0.2);
+  display: flex; align-items: center; justify-content: center;
+}
+.avatar-preview-frame img { image-rendering: pixelated; width: 80px; height: auto; }
+
+.gender-toggle { display: flex; gap: 10px; margin-bottom: 16px; }
+.gender-btn {
+  flex: 1; padding: 12px 8px; text-align: center;
+  font-family: var(--font-body); font-weight: 700; font-size: 0.9rem;
+  background: var(--white); border: 2px solid var(--sky); cursor: pointer;
+  border-radius: 0;
+}
+.gender-btn.selected { background: var(--sky); color: var(--white); border-color: var(--navy); }
+
+.hair-options { display: flex; gap: 10px; margin-bottom: 18px; }
+.hair-btn {
+  flex: 1; padding: 8px; background: var(--white);
+  border: 2px solid rgba(22,50,79,0.2); cursor: pointer; text-align: center; border-radius: 0;
+}
+.hair-btn img { image-rendering: pixelated; width: 44px; height: auto; display:block; margin: 0 auto 4px; }
+.hair-btn span { font-size: 0.72rem; font-weight: 700; color: var(--navy); }
+.hair-btn.selected { border-color: var(--gold); background: rgba(232,163,61,0.15); box-shadow: 0 0 0 2px var(--gold); }
 .game-select-card {
   display: flex; align-items: center; gap: 16px;
   background: var(--white); border: 2px solid rgba(22,50,79,0.12);
-  border-radius: 18px; padding: 20px; margin-bottom: 14px;
+  border-radius: 0; padding: 20px; margin-bottom: 14px;
   cursor: pointer; transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   box-shadow: 0 3px 0 rgba(0,0,0,0.06);
 }

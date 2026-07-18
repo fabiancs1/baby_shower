@@ -26,7 +26,7 @@ db.ref('players').on('value', snap => {
   list.innerHTML = entries.length
     ? entries.map(([id, p]) => `
         <div class="score-row">
-          <span>${avatarForName(p.name)} ${p.name}</span>
+          <span>${avatarImgTag(p.avatar, 28, 'margin-right:8px;')} ${p.name}</span>
           <button class="btn btn-outline" style="padding:4px 12px;font-size:0.78rem;box-shadow:none;" onclick="removePlayer('${id}')">Quitar</button>
         </div>`).join('')
     : '<p class="muted center">Esperando invitados…</p>';
@@ -110,8 +110,8 @@ function loadPredictions() {
       const items = Object.entries(predictions)
         .filter(([id, p]) => p[q.id])
         .map(([id, p]) => {
-          const name = players[id] ? players[id].name : 'Invitado';
-          return `<div class="prediction-item"><strong>${avatarForName(name)} ${name}:</strong> ${p[q.id]}</div>`;
+          const player = players[id] || { name: 'Invitado' };
+          return `<div class="prediction-item"><strong>${avatarImgTag(player.avatar, 22, 'margin-right:6px;')} ${player.name}:</strong> ${p[q.id]}</div>`;
         }).join('');
       return `
         <div class="prediction-block">
@@ -248,7 +248,7 @@ function endTrivia() {
     const board = document.getElementById('leaderboard');
     board.innerHTML = sorted.map((p, i) => `
       <div class="score-row">
-        <span><span class="rank">#${i + 1}</span>${avatarForName(p.name)} ${p.name}</span>
+        <span><span class="rank">#${i + 1}</span>${avatarImgTag(p.avatar, 26, 'margin-right:8px;')} ${p.name}</span>
         <span class="points">${p.score || 0}</span>
       </div>`).join('');
   });

@@ -4,7 +4,7 @@ updateSoundButtons();
 let playerId = localStorage.getItem('bshower_playerId');
 let myScore = 0;
 let answeredQuestionIndex = -1; // última pregunta de trivia que ya respondí
-let lastScreen = null;
+let currentAvatar = { gender: 'nino', hair: 'corto' };
 
 const ALL_SCREENS = [
   'joinScreen','surveyScreen','menuScreen',
@@ -26,6 +26,35 @@ function show(id) {
 }
 
 /* ============================================================
+   CONSTRUCTOR DE AVATAR
+   ============================================================ */
+function setGender(g) {
+  currentAvatar.gender = g;
+  document.getElementById('genderNino').classList.toggle('selected', g === 'nino');
+  document.getElementById('genderNina').classList.toggle('selected', g === 'nina');
+  playTapChime();
+  renderAvatarBuilder();
+}
+
+function setHair(h) {
+  currentAvatar.hair = h;
+  ['corto','largo','rizado'].forEach(k => {
+    document.getElementById('hair' + k[0].toUpperCase() + k.slice(1)).classList.toggle('selected', k === h);
+  });
+  playTapChime();
+  renderAvatarBuilder();
+}
+
+function renderAvatarBuilder() {
+  document.getElementById('avatarPreview').src = avatarDataURL(currentAvatar, 160);
+  ['corto', 'largo', 'rizado'].forEach(h => {
+    const key = 'hairThumb' + h[0].toUpperCase() + h.slice(1);
+    document.getElementById(key).src = avatarDataURL({ gender: currentAvatar.gender, hair: h }, 88);
+  });
+}
+renderAvatarBuilder();
+
+/* ============================================================
    1. REGISTRO
    ============================================================ */
 function joinGame() {
@@ -39,7 +68,8 @@ function joinGame() {
   playerId = ref.key;
   localStorage.setItem('bshower_playerId', playerId);
   localStorage.setItem('bshower_playerName', name);
-  ref.set({ name: name, score: 0 });
+  localStorage.setItem('bshower_avatar', JSON.stringify(currentAvatar));
+  ref.set({ name: name, score: 0, avatar: currentAvatar });
   document.getElementById('profileChip').classList.remove('hidden');
   updateProfileChip(name);
   renderSurveyForm();
@@ -99,14 +129,22 @@ function renderGamesMenu(liveGameId) {
 /* ============================================================
    PERFIL: avatar, cambiar nombre, salir
    ============================================================ */
+function getStoredAvatar() {
+  try { return JSON.parse(localStorage.getItem('bshower_avatar')) || currentAvatar; }
+  catch (e) { return currentAvatar; }
+}
+
 function updateProfileChip(name) {
   const chip = document.getElementById('profileChip');
-  chip.textContent = avatarForName(name) + ' ' + name;
+  const av = getStoredAvatar();
+  chip.innerHTML = avatarImgTag(av, 26) + ' ' + name;
 }
 
 function openProfileModal() {
   const name = localStorage.getItem('bshower_playerName') || '';
-  document.getElementById('modalAvatarName').textContent = avatarForName(name) + ' ' + name;
+  const av = getStoredAvatar();
+  document.getElementById('modalAvatarImg').src = avatarDataURL(av, 140);
+  document.getElementById('modalAvatarName').textContent = name;
   document.getElementById('renameInput').value = '';
   document.getElementById('profileModal').classList.remove('hidden');
 }
@@ -127,6 +165,7 @@ function leaveGame() {
   db.ref('game').off();
   localStorage.removeItem('bshower_playerId');
   localStorage.removeItem('bshower_playerName');
+  localStorage.removeItem('bshower_avatar');
   playerId = null;
   answeredQuestionIndex = -1;
   document.getElementById('nameInput').value = '';
@@ -279,6 +318,7 @@ if (playerId) {
   db.ref('players/' + playerId).once('value', snap => {
     if (snap.exists()) {
       const p = snap.val();
+      if (p.avatar) localStorage.setItem('bshower_avatar', JSON.stringify(p.avatar));
       document.getElementById('profileChip').classList.remove('hidden');
       updateProfileChip(p.name);
       startListening();
@@ -287,7 +327,6 @@ if (playerId) {
           renderSurveyForm();
           show('surveyScreen');
         }
-        // si ya existen predicciones, renderState() (disparado por startListening) decide la pantalla
       });
     } else {
       localStorage.removeItem('bshower_playerId');

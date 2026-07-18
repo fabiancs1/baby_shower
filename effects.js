@@ -118,10 +118,111 @@ function playTickSequence(totalMs) {
   }
 }
 
-// --- Avatar náutico determinístico según el nombre ---
+// --- Avatar náutico determinístico según el nombre (respaldo si no hay avatar armado) ---
 const AVATARS = ['⚓', '🐠', '🦀', '🐳', '⛵', '🏖️', '🦈', '🐙', '🦞', '🐬', '🌊', '🦭'];
 function avatarForName(name = '') {
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
   return AVATARS[hash % AVATARS.length];
+}
+
+/* ============================================================
+   AVATAR PIXEL ART — se dibuja en un canvas de baja resolución
+   y se escala sin suavizado para lograr el look 8-bit.
+   avatar = { gender: 'nino' | 'nina', hair: 'corto' | 'largo' | 'rizado' }
+   ============================================================ */
+const AVATAR_PALETTE = {
+  skin: '#F0C29A',
+  skinShade: '#E0A87D',
+  hair: '#2B1B12',
+  eye: '#16324F',
+  mouth: '#B5493C',
+  blush: '#F2A6A6',
+  outfitNino: '#16324F',
+  outfitNinoTrim: '#6FA8D6',
+  outfitNina: '#D96C6C',
+  outfitNinaTrim: '#F7F3E8',
+  bow: '#E8A33D'
+};
+
+function drawAvatarToCanvas(canvas, avatar) {
+  const W = 24, H = 28;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, W, H);
+  const g = avatar && avatar.gender === 'nina' ? 'nina' : 'nino';
+  const hair = (avatar && avatar.hair) || 'corto';
+  const P = AVATAR_PALETTE;
+
+  const rect = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+
+  // Cuello y hombros (outfit)
+  const outfitColor = g === 'nina' ? P.outfitNina : P.outfitNino;
+  const trimColor = g === 'nina' ? P.outfitNinaTrim : P.outfitNinoTrim;
+  rect(9, 18, 6, 3, P.skin);
+  rect(4, 20, 16, 2, outfitColor);
+  rect(2, 21, 20, 7, outfitColor);
+  rect(2, 21, 20, 2, trimColor);
+
+  // Cabello (capa trasera, detrás de la cara)
+  if (hair === 'corto') {
+    rect(5, 5, 14, 7, P.hair);
+    rect(5, 12, 2, 4, P.hair);
+    rect(17, 12, 2, 4, P.hair);
+  } else if (hair === 'largo') {
+    rect(5, 5, 14, 7, P.hair);
+    rect(4, 12, 3, 14, P.hair);
+    rect(17, 12, 3, 14, P.hair);
+  } else { // rizado
+    rect(3, 3, 18, 5, P.hair);
+    rect(2, 6, 20, 6, P.hair);
+    rect(3, 11, 4, 4, P.hair);
+    rect(17, 11, 4, 4, P.hair);
+  }
+
+  // Cara
+  rect(6, 8, 12, 11, P.skin);
+  rect(6, 17, 12, 2, P.skinShade);
+
+  // Flequillo (encima de la cara, para que se vea como marco)
+  if (hair === 'corto') {
+    rect(6, 8, 12, 2, P.hair);
+  } else if (hair === 'largo') {
+    rect(6, 8, 12, 2, P.hair);
+  } else {
+    rect(5, 8, 14, 2, P.hair);
+  }
+
+  // Ojos, sonrojo y boca
+  rect(9, 13, 2, 2, P.eye);
+  rect(14, 13, 2, 2, P.eye);
+  rect(7, 15, 2, 1, P.blush);
+  rect(16, 15, 2, 1, P.blush);
+  rect(10, 17, 4, 1, P.mouth);
+
+  // Accesorio de la niña: moño
+  if (g === 'nina') {
+    rect(16, 5, 3, 2, P.bow);
+    rect(16, 8, 3, 2, P.bow);
+    rect(18, 6, 2, 3, P.bow);
+  }
+}
+
+function avatarDataURL(avatar, size = 64) {
+  const off = document.createElement('canvas');
+  drawAvatarToCanvas(off, avatar);
+  const scaled = document.createElement('canvas');
+  scaled.width = size;
+  scaled.height = size * (28 / 24);
+  const sctx = scaled.getContext('2d');
+  sctx.imageSmoothingEnabled = false;
+  sctx.drawImage(off, 0, 0, scaled.width, scaled.height);
+  return scaled.toDataURL();
+}
+
+function avatarImgTag(avatar, size = 40, extraStyle = '') {
+  const src = avatarDataURL(avatar, size * 2);
+  return `<img src="${src}" width="${size}" height="${Math.round(size * 28 / 24)}" style="image-rendering:pixelated;vertical-align:middle;${extraStyle}" alt="avatar">`;
 }
