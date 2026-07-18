@@ -14,12 +14,9 @@ function copyJoinLink() {
   playTapChime();
 }
 
-function showTab(tab) {
-  document.getElementById('tab-trivia').classList.toggle('hidden', tab !== 'trivia');
-  document.getElementById('tab-ruleta').classList.toggle('hidden', tab !== 'ruleta');
-}
-
-// --- Lista de jugadores conectados (lobby) ---
+/* ============================================================
+   LISTA DE INVITADOS (siempre activa, se ve en el menú)
+   ============================================================ */
 db.ref('players').on('value', snap => {
   const players = snap.val() || {};
   const entries = Object.entries(players);
@@ -40,23 +37,113 @@ function removePlayer(id) {
   db.ref('players/' + id).remove();
 }
 
-// --- Control del estado del juego ---
+/* ============================================================
+   SELECTOR DE JUEGOS (menú principal)
+   ============================================================ */
+function renderGameSelector() {
+  const el = document.getElementById('gameSelector');
+  el.innerHTML = GAMES.map(g => `
+    <div class="game-select-card" onclick="selectGame('${g.id}')">
+      <div class="icon">${g.icon}</div>
+      <div>
+        <div class="name">${g.name}</div>
+        <div class="desc">${g.description}</div>
+      </div>
+    </div>`).join('');
+}
+renderGameSelector();
+
+document.getElementById('triviaIntroCard').innerHTML = document.getElementById('triviaIntroCard').innerHTML
+  .replace('{{COUNT}}', QUESTIONS.length)
+  .replace('{{SECONDS}}', QUESTION_SECONDS);
+
+function selectGame(id) {
+  playTapChime();
+  if (id === 'trivia') {
+    document.getElementById('menuPanel').classList.add('hidden');
+    document.getElementById('triviaPanel').classList.remove('hidden');
+    document.getElementById('triviaIntroCard').classList.remove('hidden');
+    document.getElementById('questionCard').classList.add('hidden');
+    document.getElementById('endCard').classList.add('hidden');
+  } else if (id === 'roulette') {
+    document.getElementById('menuPanel').classList.add('hidden');
+    document.getElementById('roulettePanel').classList.remove('hidden');
+    db.ref('game').set({ screen: 'roulette' });
+  }
+}
+
+function backToMenu() {
+  clearQuestionTimer();
+  db.ref('game').set({ screen: 'menu' });
+  document.getElementById('triviaPanel').classList.add('hidden');
+  document.getElementById('menuPanel').classList.remove('hidden');
+}
+
+function backToMenuFromRoulette() {
+  db.ref('game').set({ screen: 'menu' });
+  document.getElementById('roulettePanel').classList.add('hidden');
+  document.getElementById('menuPanel').classList.remove('hidden');
+}
+
+/* ============================================================
+   PANEL DE PREDICCIONES
+   ============================================================ */
+let predictionsLoaded = false;
+function togglePredictions() {
+  const panel = document.getElementById('predictionsPanel');
+  panel.classList.toggle('hidden');
+  if (!panel.classList.contains('hidden') && !predictionsLoaded) {
+    loadPredictions();
+  }
+}
+
+function loadPredictions() {
+  Promise.all([
+    db.ref('players').once('value'),
+    db.ref('predictions').once('value')
+  ]).then(([playersSnap, predSnap]) => {
+    const players = playersSnap.val() || {};
+    const predictions = predSnap.val() || {};
+    const panel = document.getElementById('predictionsPanel');
+
+    const blocks = SURVEY_QUESTIONS.map(q => {
+      const items = Object.entries(predictions)
+        .filter(([id, p]) => p[q.id])
+        .map(([id, p]) => {
+          const name = players[id] ? players[id].name : 'Invitado';
+          return `<div class="prediction-item"><strong>${avatarForName(name)} ${name}:</strong> ${p[q.id]}</div>`;
+        }).join('');
+      return `
+        <div class="prediction-block">
+          <h3>${q.label}</h3>
+          ${items || '<p class="muted">Nadie ha respondido esto todavía.</p>'}
+        </div>`;
+    }).join('');
+
+    panel.innerHTML = blocks || '<p class="muted center">Ningún invitado ha llenado la encuesta todavía.</p>';
+    predictionsLoaded = true;
+  });
+}
+
+/* ============================================================
+   TRIVIA
+   ============================================================ */
+let questionTimerInterval = null;
+let questionTimeout = null;
+
 function startTrivia() {
-  db.ref('game').set({ state: 'question', currentQuestion: 0, questionStartTime: Date.now() });
-  document.getElementById('lobbyCard').classList.add('hidden');
+  db.ref('game').set({ screen: 'trivia', state: 'question', currentQuestion: 0, questionStartTime: Date.now() });
+  document.getElementById('triviaIntroCard').classList.add('hidden');
   document.getElementById('endCard').classList.add('hidden');
   document.getElementById('questionCard').classList.remove('hidden');
   watchCurrentQuestion(0);
 }
 
-let questionTimerInterval = null;
-let questionTimeout = null;
-
 function watchCurrentQuestion(qi) {
   const q = QUESTIONS[qi];
   const qCard = document.getElementById('questionCard');
   qCard.classList.remove('screen-enter');
-  void qCard.offsetWidth; // reinicia la animación
+  void qCard.offsetWidth;
   qCard.classList.add('screen-enter');
   document.getElementById('qCounter').textContent = `PREGUNTA ${qi + 1} DE ${QUESTIONS.length}`;
   document.getElementById('qText').textContent = q.text;
@@ -121,7 +208,6 @@ function revealAnswer() {
 
   db.ref('game').update({ state: 'reveal' });
 
-  // Otorgar puntos una sola vez por pregunta
   db.ref(`answers/${qi}`).once('value', snap => {
     const answers = snap.val() || {};
     Object.entries(answers).forEach(([pid, a]) => {
@@ -141,7 +227,7 @@ function nextQuestion() {
     endTrivia();
     return;
   }
-  db.ref('game').set({ state: 'question', currentQuestion: qi, questionStartTime: Date.now() });
+  db.ref('game').set({ screen: 'trivia', state: 'question', currentQuestion: qi, questionStartTime: Date.now() });
   watchCurrentQuestion(qi);
 }
 
@@ -184,21 +270,27 @@ function newRound() {
     db.ref('players').update(updates);
   });
   db.ref('answers').remove();
-  db.ref('game').set({ state: 'lobby' });
+  db.ref('game').set({ screen: 'menu' });
   document.getElementById('endCard').classList.add('hidden');
-  document.getElementById('lobbyCard').classList.remove('hidden');
+  document.getElementById('triviaPanel').classList.add('hidden');
+  document.getElementById('menuPanel').classList.remove('hidden');
 }
 
 function resetAll() {
   if (!confirm('Esto borra a todos los invitados y sus puntajes. ¿Seguro?')) return;
-  db.ref('game').set({ state: 'lobby' });
+  db.ref('game').set({ screen: 'menu' });
   db.ref('players').remove();
   db.ref('answers').remove();
+  db.ref('predictions').remove();
+  predictionsLoaded = false;
   document.getElementById('endCard').classList.add('hidden');
-  document.getElementById('lobbyCard').classList.remove('hidden');
+  document.getElementById('triviaPanel').classList.add('hidden');
+  document.getElementById('menuPanel').classList.remove('hidden');
 }
 
-// --- Ruleta de retos: rueda SVG real con segmentos ---
+/* ============================================================
+   RULETA DE RETOS: rueda SVG real, con sonido de "clic" y brillo al parar
+   ============================================================ */
 const WHEEL_COLORS = ['#16324F', '#6FA8D6', '#E8A33D', '#4CAF7D', '#D96C6C'];
 let wheelRotation = 0;
 let wheelSpinning = false;
@@ -238,8 +330,10 @@ function spinRoulette() {
   const btn = document.getElementById('spinBtn');
   btn.disabled = true;
   btn.classList.remove('pulse');
+  svg.classList.remove('landed');
+  text.style.animation = 'none';
   text.textContent = 'Girando...';
-  playTapChime();
+  playTickSequence(3300);
 
   const n = RETOS.length;
   const segAngle = 360 / n;
@@ -248,17 +342,21 @@ function spinRoulette() {
   const targetMod = (360 - centerAngle + 360) % 360;
 
   const base = Math.floor(wheelRotation / 360) * 360;
-  let newRotation = base + 360 * 5 + targetMod;
+  let newRotation = base + 360 * 6 + targetMod;
   if (newRotation <= wheelRotation) newRotation += 360;
   wheelRotation = newRotation;
   svg.style.transform = `rotate(${wheelRotation}deg)`;
 
   setTimeout(() => {
+    text.style.animation = 'none';
     text.textContent = RETOS[chosenIndex];
+    void text.offsetWidth;
+    text.style.animation = '';
+    svg.classList.add('landed');
     btn.disabled = false;
     btn.classList.add('pulse');
     wheelSpinning = false;
-    burstConfetti(1400, 40);
-    playSuccessChime();
+    burstConfetti(1400, 45);
+    playFanfare();
   }, 3300);
 }

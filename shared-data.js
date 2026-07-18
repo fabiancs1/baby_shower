@@ -1,6 +1,21 @@
 // Segundos que dura cada pregunta antes de revelarse sola (el anfitrión también puede revelar antes)
 const QUESTION_SECONDS = 20;
 
+// Preguntas de la encuesta rápida de predicciones (aparece justo después de registrarse)
+const SURVEY_QUESTIONS = [
+  { id: 'weight', label: '¿Cuánto crees que pesará el bebé?', placeholder: 'Ej: 3.2 kg' },
+  { id: 'height', label: '¿Cuánto crees que medirá?', placeholder: 'Ej: 50 cm' },
+  { id: 'birthDate', label: '¿En qué fecha crees que nacerá?', placeholder: 'Ej: 15 de agosto' },
+  { id: 'betterName', label: '¿Qué nombre crees que le habría quedado mejor?', placeholder: 'Tu sugerencia' },
+  { id: 'looksLike', label: '¿A quién se parecerá más?', placeholder: 'Mamá, papá, ambos...' }
+];
+
+// Juegos disponibles en el menú (el anfitrión elige cuál activar desde la TV)
+const GAMES = [
+  { id: 'trivia', name: 'Trivia del Bebé', icon: '🧠', description: 'Preguntas sobre bebés y sobre los papás' },
+  { id: 'roulette', name: 'Ruleta de Retos', icon: '🎡', description: 'Retos al azar para los invitados, elegidos por el anfitrión' }
+];
+
 /* ============================================================
    EDITA AQUÍ tus preguntas y retos antes del evento.
    No necesitas tocar ningún otro archivo para personalizar el juego.

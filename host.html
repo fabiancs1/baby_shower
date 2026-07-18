@@ -6,22 +6,20 @@
 <title>Panel del Baby Shower — TV</title>
 <link rel="stylesheet" href="styles.css">
 <style>
-  .wrap { max-width: 900px; margin: 0 auto; padding: 30px 20px 60px; }
-  .tabs { display:flex; gap:10px; margin: 18px 0 24px; }
-  .tab { flex:1; }
-  .tab-panel.hidden { display:none; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 30px 20px 60px; }
   .qr-hint { font-family: var(--font-mono); font-size:0.85rem; }
   .player-count { font-family: var(--font-mono); font-weight:700; }
-  .reto-display { font-size: 1.8rem; font-family: var(--font-display); text-align:center; padding: 30px; }
-  .wheel-emoji { font-size: 4rem; text-align:center; }
+  .reto-display { font-size: 1.9rem; font-family: var(--font-display); text-align:center; padding: 26px 10px 10px; }
   .sound-toggle-btn {
     position: fixed; top: 16px; right: 16px; z-index: 20;
-    width: 46px; height: 46px; border-radius: 50%;
+    width: 48px; height: 48px; border-radius: 50%;
     border: 2px solid var(--navy); background: var(--white);
-    font-size: 1.2rem; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+    font-size: 1.3rem; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.15);
   }
   .qtimer-track { background: rgba(22,50,79,0.1); border-radius: 999px; height: 10px; overflow: hidden; margin-bottom: 18px; }
   .qtimer-fill { height: 100%; background: var(--gold); border-radius: 999px; width: 100%; }
+  .back-btn { position: absolute; top: 18px; left: 18px; }
+  .panel { position: relative; }
 </style>
 </head>
 <body>
@@ -48,19 +46,34 @@
   </div>
   <div class="rope-divider" style="margin-bottom:20px;"></div>
 
-  <div class="tabs">
-    <button class="btn btn-secondary tab" onclick="showTab('trivia')">🧠 Trivia</button>
-    <button class="btn btn-outline tab" onclick="showTab('ruleta')">🎡 Ruleta de retos</button>
-  </div>
-
-  <!-- ===== TRIVIA ===== -->
-  <section id="tab-trivia" class="tab-panel">
-
-    <div class="card center" id="lobbyCard">
+  <!-- ===== MENÚ PRINCIPAL DEL ANFITRIÓN ===== -->
+  <section id="menuPanel">
+    <div class="card" style="margin-bottom:18px;">
       <p class="eyebrow">TRIPULACIÓN A BORDO</p>
       <p class="player-count" id="playerCount" style="font-size:2rem;">0</p>
-      <div id="playerList" style="width:100%;max-width:380px;margin:14px 0;"></div>
-      <button class="btn btn-primary pulse" style="margin-top:12px;" onclick="startTrivia()">Empezar trivia</button>
+      <div id="playerList" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <p class="eyebrow" style="margin-bottom:14px;">ELEGIR JUEGO</p>
+      <div id="gameSelector"></div>
+    </div>
+
+    <div class="card">
+      <button class="btn btn-outline" style="width:100%;" onclick="togglePredictions()">🔮 Ver predicciones de los invitados</button>
+      <div id="predictionsPanel" class="hidden" style="margin-top:18px;"></div>
+    </div>
+  </section>
+
+  <!-- ===== TRIVIA ===== -->
+  <section id="triviaPanel" class="hidden panel">
+    <button class="btn btn-outline back-btn" onclick="backToMenu()">← Menú</button>
+
+    <div class="card center" id="triviaIntroCard">
+      <div style="font-size:2.4rem;">🧠</div>
+      <h2>Trivia del Bebé</h2>
+      <p class="muted center">{{COUNT}} preguntas · {{SECONDS}}s cada una</p>
+      <button class="btn btn-primary pulse" style="margin-top:14px;" onclick="startTrivia()">Empezar trivia</button>
     </div>
 
     <div class="card hidden" id="questionCard">
@@ -83,13 +96,16 @@
       <div class="center" style="margin-top:18px;gap:10px;">
         <button class="btn btn-secondary" onclick="newRound()">Jugar otra ronda (mismos invitados)</button>
         <button class="btn btn-outline" onclick="resetAll()">Reiniciar todo (nuevos invitados)</button>
+        <button class="btn btn-outline" onclick="backToMenu()">Volver al menú</button>
       </div>
     </div>
   </section>
 
   <!-- ===== RULETA ===== -->
-  <section id="tab-ruleta" class="tab-panel hidden">
+  <section id="roulettePanel" class="hidden panel">
+    <button class="btn btn-outline back-btn" onclick="backToMenuFromRoulette()">← Menú</button>
     <div class="card center">
+      <h2 style="margin-bottom:4px;">🎡 Ruleta de Retos</h2>
       <div class="wheel-wrap">
         <div class="wheel-pointer"></div>
         <svg class="wheel-svg" id="wheelSvg" viewBox="0 0 200 200"></svg>

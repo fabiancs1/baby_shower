@@ -105,6 +105,19 @@ function playFanfare() {
   [523.25, 587.33, 659.25, 783.99, 987.77].forEach((f, i) => _tone(f, now + i * 0.12, 0.5, ctx, 'triangle', 0.1));
 }
 
+function playTickSequence(totalMs) {
+  if (!soundEnabled) return;
+  const ctx = _getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const ticks = 26;
+  for (let i = 0; i < ticks; i++) {
+    const t = i / (ticks - 1);
+    const time = (totalMs / 1000) * Math.pow(t, 1.7);
+    _tone(900, now + time, 0.03, ctx, 'square', 0.05);
+  }
+}
+
 // --- Avatar náutico determinístico según el nombre ---
 const AVATARS = ['⚓', '🐠', '🦀', '🐳', '⛵', '🏖️', '🦈', '🐙', '🦞', '🐬', '🌊', '🦭'];
 function avatarForName(name = '') {

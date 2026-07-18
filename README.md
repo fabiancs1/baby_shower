@@ -3,13 +3,29 @@
 Juego en vivo: los invitados responden trivia desde su celular y todo se
 proyecta en tiempo real en la TV.
 
+## Cómo funciona ahora (flujo completo)
+
+**Invitados (`index.html`)**
+1. Se registran con su nombre
+2. Llenan una **encuesta rápida de predicciones** (cuánto pesará el bebé, qué nombre le hubiera quedado mejor, etc. — editable en `shared-data.js`)
+3. Llegan a un **menú** donde ven los juegos disponibles y esperan a que el anfitrión active uno
+4. Cuando el anfitrión activa un juego, su pantalla cambia sola (sin refrescar)
+5. Pueden cambiar su nombre o salir en cualquier momento desde el ícono de perfil (arriba a la izquierda)
+
+**Anfitrión (`host.html`, proyectado en la TV)**
+1. Ve la lista de invitados conectados en tiempo real, con opción de quitar a alguien
+2. Elige qué juego activar desde un **menú de tarjetas** (Trivia / Ruleta) — se puede volver al menú en cualquier momento
+3. Puede revisar el **panel de predicciones** para ver lo que cada invitado respondió, agrupado por pregunta
+4. Controla la trivia pregunta por pregunta, con temporizador automático de 20s
+5. Gira una **ruleta real** con física de desaceleración, sonido de clics y confeti al parar
+
 ## Archivos
 - `index.html` + `player.js` → página que abren los invitados (celular)
 - `host.html` + `host.js` → panel que proyectas en la TV (lo controlas tú)
-- `shared-data.js` → **aquí editas** preguntas, retos y el título del evento
+- `shared-data.js` → **aquí editas** preguntas de trivia, retos, encuesta de predicciones y el título del evento
 - `firebase-config.js` → aquí pegas tus claves de Firebase (paso 1)
 - `styles.css` → estilos y animaciones, no hace falta tocarlo
-- `effects.js` → confeti y sonidos (no hace falta tocarlo, pero debe subirse igual)
+- `effects.js` → confeti, sonidos y avatares (no hace falta tocarlo, pero debe subirse igual)
 
 ## Novedades de esta versión
 - Confeti al responder correcto y al terminar la trivia (en el celular y en la TV)
@@ -52,6 +68,7 @@ Abre `shared-data.js` y edita:
 - `QUESTIONS`: cada pregunta tiene 4 opciones y `correct` (0, 1, 2 o 3 = cuál es la correcta). Ya dejé unas preguntas de ejemplo — las que dicen `// EDITA` son sobre los papás, cámbialas por la respuesta real.
 - `RETOS`: la lista de retos de la ruleta, agrega/quita los que quieras.
 - `QUESTION_SECONDS`: cuántos segundos dura cada pregunta antes de revelarse sola (por defecto 20).
+- `SURVEY_QUESTIONS`: las preguntas de la encuesta de predicciones que ven los invitados al registrarse.
 
 ## Paso 4 — Subir a GitHub Pages
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-<title>Trivia del Baby Shower</title>
+<title>Baby Shower — Juego en vivo</title>
 <link rel="stylesheet" href="styles.css">
 <style>
   .sound-toggle-btn {
@@ -12,13 +12,50 @@
     border: 2px solid var(--navy); background: var(--white);
     font-size: 1.1rem; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.15);
   }
+  .profile-chip {
+    position: fixed; top: 16px; left: 16px; z-index: 20;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--white); border: 2px solid var(--navy);
+    border-radius: 999px; padding: 8px 16px 8px 10px;
+    font-family: var(--font-body); font-weight: 700; font-size: 0.9rem;
+    cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+  }
   .qtimer-track { background: rgba(22,50,79,0.1); border-radius: 999px; height: 8px; overflow: hidden; margin-bottom: 16px; }
   .qtimer-fill { height: 100%; background: var(--gold); border-radius: 999px; width: 100%; }
+
+  .survey-field { margin-bottom: 16px; text-align: left; }
+  .survey-field label { display:block; font-weight:700; margin-bottom:6px; font-size:0.95rem; }
+  .survey-field input {
+    width:100%; padding:13px 14px; border-radius:12px; border:2px solid var(--sky);
+    font-family:var(--font-body); font-size:1rem;
+  }
+  .survey-progress { display:flex; gap:6px; justify-content:center; margin-bottom:18px; }
+  .survey-dot { width:8px; height:8px; border-radius:50%; background: rgba(22,50,79,0.15); }
+  .survey-dot.done { background: var(--gold); }
+
+  .game-card {
+    display:flex; align-items:center; gap:14px;
+    background: var(--white); border:2px solid rgba(22,50,79,0.12);
+    border-radius:16px; padding:16px; margin-bottom:12px;
+    transition: border-color 0.3s ease, transform 0.3s ease;
+  }
+  .game-card .icon { font-size:2rem; }
+  .game-card .name { font-weight:700; font-family:var(--font-display); }
+  .game-card .desc { font-size:0.85rem; color: rgba(22,50,79,0.6); }
+  .game-card.live { border-color: var(--gold); animation: pulse-anim 1.8s ease-in-out infinite; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(12,32,56,0.55);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 50; padding: 20px;
+  }
+  .modal-box { background: var(--white); border-radius: 18px; padding: 26px; max-width: 340px; width: 100%; }
 </style>
 </head>
 <body>
 
 <button class="sound-toggle-btn" onclick="toggleSound()">🔊</button>
+<div class="profile-chip hidden" id="profileChip" onclick="openProfileModal()"></div>
 
 <div class="bg-deco" aria-hidden="true">
   <div class="item anchor" style="left:8%;">⚓</div>
@@ -32,12 +69,12 @@
 <div style="max-width:480px;margin:0 auto;padding:20px;">
 
   <div class="center" style="margin-bottom:18px;">
-    <div class="eyebrow" id="eventTitleTag">TRIVIA EN VIVO</div>
+    <div class="eyebrow" id="eventTitleTag">EN VIVO</div>
     <h1 style="font-size:1.6rem;text-align:center;" id="eventTitle"></h1>
   </div>
   <div class="rope-divider" style="margin-bottom:22px;"></div>
 
-  <!-- PANTALLA: unirse -->
+  <!-- 1. REGISTRO -->
   <section id="joinScreen" class="card center">
     <h2 style="margin-bottom:6px;">¡Súbete a bordo! ⚓</h2>
     <p class="muted" style="text-align:center;margin-top:4px;">Escribe tu nombre para jugar desde tu celular</p>
@@ -47,23 +84,27 @@
     <p id="joinError" class="muted" style="color:var(--coral);"></p>
   </section>
 
-  <!-- PANTALLA: esperando al anfitrión -->
-  <section id="waitScreen" class="card center hidden">
-    <div id="myAvatarName" style="font-size:1.3rem;font-weight:700;margin-bottom:6px;"></div>
-    <h2>¡Ya estás a bordo! 🚢</h2>
-    <p class="muted" style="text-align:center;">Mira la pantalla principal. La trivia empieza pronto...</p>
-    <div style="display:flex;gap:10px;margin-top:18px;width:100%;">
-      <button class="btn btn-outline" style="flex:1;" onclick="openRename()">Cambiar nombre</button>
-      <button class="btn btn-outline" style="flex:1;color:var(--coral);border-color:var(--coral);" onclick="leaveGame()">Salir</button>
-    </div>
-    <div id="renameBox" class="hidden" style="margin-top:14px;width:100%;">
-      <input id="renameInput" type="text" maxlength="20" placeholder="Nuevo nombre"
-        style="width:100%;padding:12px;border-radius:12px;border:2px solid var(--sky);font-family:var(--font-body);margin-bottom:8px;">
-      <button class="btn btn-primary" style="width:100%;" onclick="confirmRename()">Guardar nombre</button>
+  <!-- 2. ENCUESTA DE PREDICCIONES -->
+  <section id="surveyScreen" class="card hidden">
+    <div class="eyebrow center" style="margin-bottom:6px;">ENCUESTA RÁPIDA</div>
+    <h2 style="text-align:center;margin-bottom:16px;">Tus predicciones 🔮</h2>
+    <div class="survey-progress" id="surveyProgress"></div>
+    <div id="surveyFields"></div>
+    <button class="btn btn-primary" style="width:100%;" onclick="submitSurvey()">Enviar predicciones</button>
+    <p class="muted center" style="margin-top:10px;font-size:0.85rem;">Puedes dejar alguna en blanco si no sabes</p>
+  </section>
+
+  <!-- 3. MENÚ / LOBBY -->
+  <section id="menuScreen" class="card hidden">
+    <h2 class="center" style="margin-bottom:4px;">¡Ya estás listo! 🎉</h2>
+    <p class="muted center" style="margin-bottom:18px;">El anfitrión elegirá el próximo juego</p>
+    <div id="gamesList"></div>
+    <div class="center" style="margin-top:10px;">
+      <div class="muted" style="font-size:0.85rem;">👀 Mira la pantalla principal</div>
     </div>
   </section>
 
-  <!-- PANTALLA: pregunta activa -->
+  <!-- 4. TRIVIA: pregunta activa -->
   <section id="questionScreen" class="card hidden">
     <div class="eyebrow" id="qCounter"></div>
     <h2 style="margin:10px 0 14px;" id="qText"></h2>
@@ -71,13 +112,13 @@
     <div id="optionsList"></div>
   </section>
 
-  <!-- PANTALLA: esperando resultados -->
+  <!-- 4b. TRIVIA: esperando resultados -->
   <section id="answeredScreen" class="card center hidden">
     <h2>Respuesta enviada ✓</h2>
     <p class="muted">Esperando a los demás...</p>
   </section>
 
-  <!-- PANTALLA: resultado de la pregunta -->
+  <!-- 4c. TRIVIA: resultado -->
   <section id="resultScreen" class="card center hidden">
     <h2 id="resultTitle"></h2>
     <p class="muted" id="resultSub"></p>
@@ -87,14 +128,35 @@
     <p class="muted" id="rankLine" style="margin-top:6px;"></p>
   </section>
 
-  <!-- PANTALLA: fin del juego -->
-  <section id="endScreen" class="card center hidden">
+  <!-- 4d. TRIVIA: fin -->
+  <section id="triviaEndScreen" class="card center hidden">
     <h2>¡Trivia terminada! 🎉</h2>
     <p class="eyebrow" style="margin-top:10px;">TU PUNTAJE FINAL</p>
     <p style="font-family:var(--font-mono);font-size:2.4rem;font-weight:700;" id="finalScore">0</p>
-    <button class="btn btn-outline" style="margin-top:18px;" onclick="leaveGame()">Salir del juego</button>
+    <p class="muted" style="margin-top:14px;">Vuelve al menú cuando el anfitrión lo indique...</p>
   </section>
 
+  <!-- 5. RULETA: pantalla de espera (solo la TV interactúa) -->
+  <section id="rouletteWaitScreen" class="card center hidden">
+    <div style="font-size:3rem;">🎡</div>
+    <h2 style="margin-top:6px;">¡Mira la ruleta en la TV!</h2>
+    <p class="muted center">El anfitrión está girando la ruleta de retos</p>
+  </section>
+
+</div>
+
+<!-- Modal: perfil (cambiar nombre / salir) -->
+<div class="modal-overlay hidden" id="profileModal">
+  <div class="modal-box">
+    <h2 class="center" id="modalAvatarName" style="margin-bottom:16px;"></h2>
+    <div class="survey-field">
+      <label>Cambiar nombre</label>
+      <input id="renameInput" type="text" maxlength="20" placeholder="Nuevo nombre">
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:10px;" onclick="confirmRename()">Guardar nombre</button>
+    <button class="btn btn-outline" style="width:100%;color:var(--coral);border-color:var(--coral);margin-bottom:10px;" onclick="leaveGame()">Salir del juego</button>
+    <button class="btn btn-outline" style="width:100%;" onclick="closeProfileModal()">Cerrar</button>
+  </div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>

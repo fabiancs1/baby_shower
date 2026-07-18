@@ -3,22 +3,31 @@ updateSoundButtons();
 
 let playerId = localStorage.getItem('bshower_playerId');
 let myScore = 0;
-let answeredQuestionIndex = -1; // última pregunta que ya respondí
+let answeredQuestionIndex = -1; // última pregunta de trivia que ya respondí
+let lastScreen = null;
+
+const ALL_SCREENS = [
+  'joinScreen','surveyScreen','menuScreen',
+  'questionScreen','answeredScreen','resultScreen','triviaEndScreen',
+  'rouletteWaitScreen'
+];
 
 function show(id) {
-  ['joinScreen','waitScreen','questionScreen','answeredScreen','resultScreen','endScreen']
-    .forEach(s => {
-      const el = document.getElementById(s);
-      const isTarget = s === id;
-      el.classList.toggle('hidden', !isTarget);
-      if (isTarget) {
-        el.classList.remove('screen-enter');
-        void el.offsetWidth; // reinicia la animación
-        el.classList.add('screen-enter');
-      }
-    });
+  ALL_SCREENS.forEach(s => {
+    const el = document.getElementById(s);
+    const isTarget = s === id;
+    el.classList.toggle('hidden', !isTarget);
+    if (isTarget) {
+      el.classList.remove('screen-enter');
+      void el.offsetWidth;
+      el.classList.add('screen-enter');
+    }
+  });
 }
 
+/* ============================================================
+   1. REGISTRO
+   ============================================================ */
 function joinGame() {
   const name = document.getElementById('nameInput').value.trim();
   playTapChime();
@@ -31,11 +40,105 @@ function joinGame() {
   localStorage.setItem('bshower_playerId', playerId);
   localStorage.setItem('bshower_playerName', name);
   ref.set({ name: name, score: 0 });
+  document.getElementById('profileChip').classList.remove('hidden');
+  updateProfileChip(name);
+  renderSurveyForm();
+  show('surveyScreen');
   startListening();
 }
 
+/* ============================================================
+   2. ENCUESTA DE PREDICCIONES
+   ============================================================ */
+function renderSurveyForm() {
+  const progress = document.getElementById('surveyProgress');
+  progress.innerHTML = SURVEY_QUESTIONS.map(() => `<div class="survey-dot"></div>`).join('');
+
+  const fields = document.getElementById('surveyFields');
+  fields.innerHTML = SURVEY_QUESTIONS.map(q => `
+    <div class="survey-field">
+      <label>${q.label}</label>
+      <input type="text" id="survey-${q.id}" placeholder="${q.placeholder}">
+    </div>`).join('');
+
+  SURVEY_QUESTIONS.forEach((q, i) => {
+    document.getElementById(`survey-${q.id}`).addEventListener('input', e => {
+      const dots = progress.children;
+      dots[i].classList.toggle('done', e.target.value.trim().length > 0);
+    });
+  });
+}
+
+function submitSurvey() {
+  const data = {};
+  SURVEY_QUESTIONS.forEach(q => {
+    const val = document.getElementById(`survey-${q.id}`).value.trim();
+    if (val) data[q.id] = val;
+  });
+  db.ref('predictions/' + playerId).set(data);
+  playSuccessChime();
+  burstConfetti(1000, 30);
+  show('menuScreen');
+}
+
+/* ============================================================
+   3. MENÚ DE JUEGOS
+   ============================================================ */
+function renderGamesMenu(liveGameId) {
+  const list = document.getElementById('gamesList');
+  list.innerHTML = GAMES.map(g => `
+    <div class="game-card ${g.id === liveGameId ? 'live' : ''}">
+      <div class="icon">${g.icon}</div>
+      <div>
+        <div class="name">${g.name}${g.id === liveGameId ? ' — ¡en vivo! 🔴' : ''}</div>
+        <div class="desc">${g.description}</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ============================================================
+   PERFIL: avatar, cambiar nombre, salir
+   ============================================================ */
+function updateProfileChip(name) {
+  const chip = document.getElementById('profileChip');
+  chip.textContent = avatarForName(name) + ' ' + name;
+}
+
+function openProfileModal() {
+  const name = localStorage.getItem('bshower_playerName') || '';
+  document.getElementById('modalAvatarName').textContent = avatarForName(name) + ' ' + name;
+  document.getElementById('renameInput').value = '';
+  document.getElementById('profileModal').classList.remove('hidden');
+}
+function closeProfileModal() {
+  document.getElementById('profileModal').classList.add('hidden');
+}
+function confirmRename() {
+  const newName = document.getElementById('renameInput').value.trim();
+  if (!newName) return;
+  db.ref('players/' + playerId + '/name').set(newName);
+  playTapChime();
+  closeProfileModal();
+}
+function leaveGame() {
+  if (!confirm('¿Seguro que quieres salir del juego?')) return;
+  db.ref('players/' + playerId).remove();
+  db.ref('players/' + playerId).off();
+  db.ref('game').off();
+  localStorage.removeItem('bshower_playerId');
+  localStorage.removeItem('bshower_playerName');
+  playerId = null;
+  answeredQuestionIndex = -1;
+  document.getElementById('nameInput').value = '';
+  document.getElementById('profileChip').classList.add('hidden');
+  closeProfileModal();
+  show('joinScreen');
+}
+
+/* ============================================================
+   ESCUCHA GENERAL DEL ESTADO DEL JUEGO
+   ============================================================ */
 function startListening() {
-  // Escucha mi propio puntaje
   db.ref('players/' + playerId + '/score').on('value', snap => {
     myScore = snap.val() || 0;
     const a = document.getElementById('myScore');
@@ -44,76 +147,54 @@ function startListening() {
     if (b) b.textContent = myScore;
   });
 
-  // Escucha mi nombre (por si lo cambio)
   db.ref('players/' + playerId + '/name').on('value', snap => {
     const n = snap.val();
     if (n) {
       localStorage.setItem('bshower_playerName', n);
-      const el = document.getElementById('myAvatarName');
-      if (el) el.textContent = avatarForName(n) + ' ' + n;
+      updateProfileChip(n);
     }
   });
 
-  // Escucha el estado del juego
   db.ref('game').on('value', snap => {
-    const g = snap.val() || { state: 'lobby' };
+    const g = snap.val() || { screen: 'menu' };
     renderState(g);
   });
 }
 
-function openRename() {
-  const box = document.getElementById('renameBox');
-  box.classList.toggle('hidden');
-  document.getElementById('renameInput').value = localStorage.getItem('bshower_playerName') || '';
-}
-
-function confirmRename() {
-  const newName = document.getElementById('renameInput').value.trim();
-  if (!newName) return;
-  db.ref('players/' + playerId + '/name').set(newName);
-  document.getElementById('renameBox').classList.add('hidden');
-  playTapChime();
-}
-
-function leaveGame() {
-  if (!confirm('¿Seguro que quieres salir del juego?')) return;
-  db.ref('players/' + playerId).remove();
-  db.ref('players/' + playerId + '/score').off();
-  db.ref('players/' + playerId + '/name').off();
-  db.ref('game').off();
-  localStorage.removeItem('bshower_playerId');
-  localStorage.removeItem('bshower_playerName');
-  playerId = null;
-  answeredQuestionIndex = -1;
-  document.getElementById('nameInput').value = '';
-  show('joinScreen');
-}
-
 function renderState(g) {
-  if (g.state === 'lobby' || g.state == null) {
-    show('waitScreen');
-  } else if (g.state === 'question') {
-    const qi = g.currentQuestion;
-    if (qi === answeredQuestionIndex) {
-      show('answeredScreen');
+  const screen = g.screen || 'menu';
+
+  if (screen === 'menu') {
+    renderGamesMenu(null);
+    show('menuScreen');
+  } else if (screen === 'trivia') {
+    renderGamesMenu('trivia');
+    if (g.state === 'question') {
+      const qi = g.currentQuestion;
+      if (qi === answeredQuestionIndex) {
+        show('answeredScreen');
+      } else {
+        renderQuestion(qi);
+        show('questionScreen');
+        startPlayerTimer(g.questionStartTime);
+      }
+    } else if (g.state === 'reveal') {
+      renderResult(g.currentQuestion);
+      show('resultScreen');
+    } else if (g.state === 'end') {
+      show('triviaEndScreen');
     } else {
-      renderQuestion(qi);
-      show('questionScreen');
-      startPlayerTimer(g.questionStartTime);
+      show('menuScreen');
     }
-  } else if (g.state === 'reveal') {
-    renderResult(g.currentQuestion);
-    show('resultScreen');
-  } else if (g.state === 'end') {
-    if (answeredQuestionIndex !== 'ended') {
-      answeredQuestionIndex = 'ended';
-      burstConfetti(1800, 55);
-      playFanfare();
-    }
-    show('endScreen');
+  } else if (screen === 'roulette') {
+    renderGamesMenu('roulette');
+    show('rouletteWaitScreen');
   }
 }
 
+/* ============================================================
+   TRIVIA
+   ============================================================ */
 function startPlayerTimer(startTime) {
   const fill = document.getElementById('qtimerFill');
   if (!fill || !startTime) return;
@@ -191,13 +272,26 @@ function renderResult(qi) {
   });
 }
 
-// Reconectar automáticamente si ya se había unido antes
+/* ============================================================
+   RECONEXIÓN AUTOMÁTICA
+   ============================================================ */
 if (playerId) {
   db.ref('players/' + playerId).once('value', snap => {
     if (snap.exists()) {
+      const p = snap.val();
+      document.getElementById('profileChip').classList.remove('hidden');
+      updateProfileChip(p.name);
       startListening();
+      db.ref('predictions/' + playerId).once('value', predSnap => {
+        if (!predSnap.exists()) {
+          renderSurveyForm();
+          show('surveyScreen');
+        }
+        // si ya existen predicciones, renderState() (disparado por startListening) decide la pantalla
+      });
     } else {
       localStorage.removeItem('bshower_playerId');
+      show('joinScreen');
     }
   });
 } else {
