@@ -17,10 +17,18 @@ function copyJoinLink() {
 /* ============================================================
    LISTA DE INVITADOS (siempre activa, se ve en el menú)
    ============================================================ */
+let _lastPlayerCount = null;
 db.ref('players').on('value', snap => {
   const players = snap.val() || {};
   const entries = Object.entries(players);
-  document.getElementById('playerCount').textContent = entries.length;
+  const countEl = document.getElementById('playerCount');
+  countEl.textContent = entries.length;
+  if (_lastPlayerCount !== null && entries.length !== _lastPlayerCount) {
+    countEl.classList.remove('count-pop');
+    void countEl.offsetWidth;
+    countEl.classList.add('count-pop');
+  }
+  _lastPlayerCount = entries.length;
   const list = document.getElementById('playerList');
   if (!list) return;
   list.innerHTML = entries.length

@@ -18,15 +18,22 @@
   --font-pixel: 'Press Start 2P', monospace;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 
 html, body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--cream);
   font-family: var(--font-body);
   color: var(--navy-deep);
+  overscroll-behavior-y: contain;
 }
 
 body {
@@ -34,6 +41,36 @@ body {
     linear-gradient(180deg, var(--mint) 0%, var(--mint) 55%, var(--mint-deep) 55%, var(--mint-deep) 100%);
   background-attachment: fixed;
   image-rendering: pixelated;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Efecto sutil de líneas CRT sobre toda la pantalla, estilo pantalla retro */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(12,32,56,0.035) 0px,
+    rgba(12,32,56,0.035) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: multiply;
+}
+
+button, a, .btn, .option, input, select, textarea {
+  touch-action: manipulation;
+}
+
+/* Botones y áreas táctiles con tamaño mínimo cómodo para dedo (accesibilidad móvil) */
+.btn, .option, .game-card, .game-select-card {
+  min-height: 48px;
 }
 
 /* --- Ventana estilo escritorio retro (reemplaza .card visualmente) --- */
@@ -57,8 +94,19 @@ body {
   justify-content: space-between;
   border-bottom: 3px solid var(--navy-deep);
 }
-.win-titlebar .win-dots { color: var(--gold); letter-spacing: 2px; }
+.win-titlebar .win-dots {
+  color: var(--gold);
+  letter-spacing: 2px;
+  animation: dots-blink 1.6s steps(1) infinite;
+}
+@keyframes dots-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.25; }
+}
 .win-body { padding: 22px; }
+
+h1 { font-size: clamp(1.15rem, 5vw, 1.7rem); }
+h2 { font-size: clamp(1.02rem, 4.4vw, 1.4rem); }
 
 .pixel-heading {
   font-family: var(--font-pixel);
@@ -363,6 +411,104 @@ body > *:not(.bg-deco) { position: relative; z-index: 1; }
   margin-bottom: 6px;
 }
 .prediction-item strong { color: var(--navy-deep); }
+
+/* --- Entrada con "pop" para el preview del avatar al cambiar género/peinado --- */
+.avatar-preview-frame img {
+  animation: avatar-pop 0.28s cubic-bezier(0.2,0.8,0.3,1.3);
+}
+@keyframes avatar-pop {
+  from { transform: scale(0.7); opacity: 0.4; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* --- Aparición escalonada de tarjetas de juego --- */
+.game-card, .game-select-card {
+  animation: card-in 0.4s cubic-bezier(0.2,0.8,0.2,1) both;
+}
+.game-card:nth-child(1), .game-select-card:nth-child(1) { animation-delay: 0.02s; }
+.game-card:nth-child(2), .game-select-card:nth-child(2) { animation-delay: 0.1s; }
+.game-card:nth-child(3), .game-select-card:nth-child(3) { animation-delay: 0.18s; }
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Brillo pixel "shimmer" para elementos dorados destacados --- */
+@keyframes gold-shimmer {
+  0% { filter: brightness(1); }
+  50% { filter: brightness(1.18); }
+  100% { filter: brightness(1); }
+}
+.pulse .icon, .win-card.live-glow { animation: gold-shimmer 1.6s ease-in-out infinite; }
+
+/* --- Pop al marcar respuesta seleccionada --- */
+.option.selected, .option.correct, .option.wrong {
+  animation: option-pop 0.22s ease-out;
+}
+@keyframes option-pop {
+  0% { transform: scale(0.97); }
+  60% { transform: scale(1.015); }
+  100% { transform: scale(1); }
+}
+
+/* --- Chip de conteo de invitados: "pop" cuando cambia --- */
+.count-pop { animation: count-pop-anim 0.4s cubic-bezier(0.2,0.8,0.2,1.4); }
+@keyframes count-pop-anim {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.25); color: var(--gold); }
+  100% { transform: scale(1); }
+}
+
+/* --- Ícono flotante suave (para emojis grandes tipo 🧠 🎡) --- */
+.float-icon { display: inline-block; animation: float-icon-anim 2.6s ease-in-out infinite; }
+@keyframes float-icon-anim {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* ============================================================
+   RESPONSIVE — CELULAR (invitados, index.html)
+   ============================================================ */
+@media (max-width: 420px) {
+  .win-body { padding: 16px; }
+  .win-titlebar { font-size: 0.56rem; padding: 9px 10px; }
+  .btn { font-size: 0.98rem; padding: 14px 18px; }
+  .option { font-size: 0.98rem; padding: 14px 16px; }
+  .gender-btn { font-size: 0.82rem; padding: 10px 6px; }
+  .hair-btn span { font-size: 0.66rem; }
+  .avatar-preview-frame { width: 84px; height: 98px; }
+  .avatar-preview-frame img { width: 70px; }
+}
+
+@media (max-width: 340px) {
+  .win-titlebar { font-size: 0.5rem; }
+  .btn { font-size: 0.9rem; padding: 13px 14px; }
+}
+
+/* En pantallas móviles muy bajas (landscape en celular), reducir paddings verticales */
+@media (max-height: 480px) and (orientation: landscape) {
+  .win-body { padding: 14px 20px; }
+  .avatar-preview-frame { width: 70px; height: 82px; margin-bottom: 8px; }
+}
+
+/* ============================================================
+   RESPONSIVE — TV / PANTALLA GRANDE (host.html)
+   ============================================================ */
+@media (min-width: 1000px) {
+  body.tv-mode { font-size: 19px; }
+  body.tv-mode .win-titlebar { font-size: 0.85rem; padding: 16px 22px; }
+  body.tv-mode h1 { font-size: 2.6rem; }
+  body.tv-mode h2 { font-size: 1.85rem; }
+  body.tv-mode .btn { font-size: 1.25rem; padding: 20px 34px; }
+  body.tv-mode .option,
+  body.tv-mode .score-row,
+  body.tv-mode .bar-label,
+  body.tv-mode .prediction-item { font-size: 1.15rem; }
+  body.tv-mode .eyebrow { font-size: 1rem; }
+  body.tv-mode .qtimer-track { height: 16px; }
+  body.tv-mode .bar-track { height: 34px; }
+  body.tv-mode .rope-divider { height: 14px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

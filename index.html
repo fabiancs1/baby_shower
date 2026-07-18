@@ -2,22 +2,28 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Baby Shower — Juego en vivo</title>
 <link rel="stylesheet" href="styles.css">
 <style>
   .sound-toggle-btn {
-    position: fixed; top: 16px; right: 16px; z-index: 20;
+    position: fixed; top: calc(16px + env(safe-area-inset-top)); right: calc(16px + env(safe-area-inset-right)); z-index: 20;
     width: 44px; height: 44px; border: 2px solid var(--navy-deep); background: var(--white);
     font-size: 1.1rem; cursor: pointer; box-shadow: 3px 3px 0 rgba(0,0,0,0.2);
   }
   .profile-chip {
-    position: fixed; top: 16px; left: 16px; z-index: 20;
+    position: fixed; top: calc(16px + env(safe-area-inset-top)); left: calc(16px + env(safe-area-inset-left)); z-index: 20;
     display: flex; align-items: center; gap: 6px;
     background: var(--white); border: 2px solid var(--navy-deep);
     padding: 4px 12px 4px 4px;
     font-family: var(--font-body); font-weight: 700; font-size: 0.82rem;
     cursor: pointer; box-shadow: 3px 3px 0 rgba(0,0,0,0.2);
+    max-width: 46vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  @media (max-width: 380px) {
+    .sound-toggle-btn { width: 38px; height: 38px; font-size: 1rem; }
+    .profile-chip { font-size: 0.72rem; padding: 3px 9px 3px 3px; }
+    .profile-chip img { width: 20px !important; }
   }
   .profile-chip img { image-rendering: pixelated; width: 26px; }
   .qtimer-track { background: rgba(22,50,79,0.1); height: 8px; overflow: hidden; margin-bottom: 16px; }
@@ -50,6 +56,14 @@
     z-index: 50; padding: 20px;
   }
   .modal-box { background: var(--white); border: 3px solid var(--navy-deep); box-shadow: 5px 5px 0 rgba(0,0,0,0.25); padding: 26px; max-width: 340px; width: 100%; }
+
+  .page-wrap { max-width: 480px; margin: 0 auto; padding: 20px; }
+  @media (max-width: 380px) {
+    .page-wrap { padding: 14px 12px; }
+  }
+  @media (min-width: 481px) {
+    .page-wrap { max-width: 520px; }
+  }
 </style>
 </head>
 <body>
@@ -66,12 +80,12 @@
   <div class="item bubble" style="left:75%;animation-duration:10s;animation-delay:6s;">🫧</div>
 </div>
 
-<div style="max-width:480px;margin:0 auto;padding:20px;">
+<div class="page-wrap">
 
   <div class="win-card" style="margin-bottom:20px;">
     <div class="win-titlebar"><span id="eventTitleTag">BABYSHOWER.EXE</span><span class="win-dots">● ●</span></div>
     <div class="win-body center" style="padding:16px;">
-      <h1 style="font-size:1.3rem;text-align:center;" id="eventTitle"></h1>
+      <h1 style="text-align:center;" id="eventTitle"></h1>
     </div>
   </div>
 
@@ -179,7 +193,7 @@
   <section id="rouletteWaitScreen" class="win-card center hidden">
     <div class="win-titlebar" style="width:100%;"><span>RULETA.EXE</span><span class="win-dots">● ●</span></div>
     <div class="win-body center">
-      <div style="font-size:3rem;">🎡</div>
+      <div class="float-icon" style="font-size:3rem;">🎡</div>
       <h2 style="margin-top:6px;">¡Mira la ruleta en la TV!</h2>
       <p class="muted center">El anfitrión está girando la ruleta de retos</p>
     </div>

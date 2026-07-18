@@ -21,9 +21,19 @@
   .back-btn { position: absolute; top: 18px; left: 18px; z-index: 5; }
   .panel { position: relative; }
   .win-body-pad { padding: 24px; }
+
+  /* En TV, aprovechar el ancho: tripulación + selector de juego lado a lado */
+  @media (min-width: 1000px) {
+    .lobby-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 22px; align-items: start; }
+    .lobby-grid .win-card { margin-bottom: 0; }
+    #qrImg { width: 190px !important; height: 190px !important; }
+    .player-count { font-size: 3rem !important; }
+    .reto-display { font-size: 2.6rem; padding: 34px 10px 14px; }
+    #wheelSvg, .wheel-wrap { width: 420px !important; height: 420px !important; }
+  }
 </style>
 </head>
-<body>
+<body class="tv-mode">
 
 <button class="sound-toggle-btn" onclick="toggleSound()">🔊</button>
 
@@ -50,19 +60,21 @@
 
   <!-- ===== MENÚ PRINCIPAL DEL ANFITRIÓN ===== -->
   <section id="menuPanel">
-    <div class="win-card" style="margin-bottom:18px;">
-      <div class="win-titlebar"><span>TRIPULACION.EXE</span><span class="win-dots">● ●</span></div>
-      <div class="win-body-pad">
-        <p class="eyebrow">TRIPULACIÓN A BORDO</p>
-        <p class="player-count" id="playerCount" style="font-size:2rem;">0</p>
-        <div id="playerList" style="margin-top:10px;"></div>
+    <div class="lobby-grid" style="margin-bottom:18px;">
+      <div class="win-card" style="margin-bottom:18px;">
+        <div class="win-titlebar"><span>TRIPULACION.EXE</span><span class="win-dots">● ●</span></div>
+        <div class="win-body-pad">
+          <p class="eyebrow">TRIPULACIÓN A BORDO</p>
+          <p class="player-count" id="playerCount" style="font-size:2rem;">0</p>
+          <div id="playerList" style="margin-top:10px;"></div>
+        </div>
       </div>
-    </div>
 
-    <div class="win-card" style="margin-bottom:18px;">
-      <div class="win-titlebar"><span>ELEGIR_JUEGO.EXE</span><span class="win-dots">● ●</span></div>
-      <div class="win-body-pad">
-        <div id="gameSelector"></div>
+      <div class="win-card" style="margin-bottom:18px;">
+        <div class="win-titlebar"><span>ELEGIR_JUEGO.EXE</span><span class="win-dots">● ●</span></div>
+        <div class="win-body-pad">
+          <div id="gameSelector"></div>
+        </div>
       </div>
     </div>
 
@@ -82,7 +94,7 @@
     <div class="win-card center" id="triviaIntroCard">
       <div class="win-titlebar" style="width:100%;"><span>TRIVIA.EXE</span><span class="win-dots">● ●</span></div>
       <div class="win-body-pad center">
-        <div style="font-size:2.4rem;">🧠</div>
+        <div class="float-icon" style="font-size:2.4rem;">🧠</div>
         <h2>Trivia del Bebé</h2>
         <p class="muted center">{{COUNT}} preguntas · {{SECONDS}}s cada una</p>
         <button class="btn btn-primary pulse" style="margin-top:14px;" onclick="startTrivia()">Empezar trivia</button>
